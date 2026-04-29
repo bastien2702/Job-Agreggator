@@ -149,3 +149,33 @@ Pour une présentation complète et détaillée de cet aesthetic — son histoir
 
 ## Choix du style
 
+Le choix du Frutiger Aero comme direction artistique de JobAero n'est pas anodin — il est le résultat d'une réflexion approfondie sur l'expérience que nous voulions offrir à nos utilisateurs.
+
+### Une atmosphère calme et motivante
+
+La recherche d'emploi est une expérience souvent stressante et décourageante. Face à ce constat, nous avons voulu créer un environnement visuel qui apaise l'utilisateur dès son arrivée sur la plateforme. Le Frutiger Aero, avec sa palette dominée par le blanc, le vert menthe et le bleu ciel, installe immédiatement une atmosphère sereine et lumineuse. Ces teintes douces et naturelles, associées aux effets de transparence caractéristiques de l'aesthetic, créent un espace calme qui invite à la concentration et à l'action. Plutôt que d'intimider, JobAero encourage — et c'est précisément ce que traduit visuellement cet aesthetic.
+
+### La nostalgie comme levier d'engagement
+
+Le Frutiger Aero est aujourd'hui une tendance massive sur les réseaux sociaux, portée par une vague de nostalgie pour les années 2000. En intégrant cet aesthetic dans notre interface, nous activons inconsciemment chez l'utilisateur un sentiment de familiarité et de confort — comme s'il retrouvait un monde qu'il connaît, qu'il a aimé. Cette nostalgie n'est pas passéiste : elle est futuriste. Elle rappelle une époque où la technologie semblait pleine de promesses, où l'avenir paraissait lumineux et accessible. C'est exactement le message que JobAero veut transmettre : trouver un emploi peut être une expérience positive, simple et pleine d'espoir.
+
+### Un aesthetic universel et multigénérationnel
+
+Le Frutiger Aero est un aesthetic qui parle à toutes les générations. Les utilisateurs qui ont grandi avec Windows Vista et les premiers iPhone le reconnaissent instinctivement et s'y sentent à l'aise. Les plus jeunes, eux, le découvrent à travers TikTok et Instagram et l'associent à une esthétique moderne, épurée et tendance. Ce double ancrage — nostalgie pour les uns, découverte pour les autres — fait du Frutiger Aero un choix visuellement inclusif, capable de toucher un public large et varié, ce qui est essentiel pour une plateforme d'emploi qui se veut universelle.
+
+### Un univers technologique doux et accessible
+
+L'aspect technologique du Frutiger Aero, inspiré des interfaces des années 2000, crée une sensation unique : celle d'être dans un espace numérique familier mais légèrement hors du temps, comme si l'utilisateur plongeait dans un monde parallèle tout en restant ancré dans le présent. Cette dualité est précieuse pour JobAero — elle dépayse suffisamment pour rendre l'expérience agréable, sans jamais dérouter ou complexifier la navigation. L'interface reste intuitive, lisible et accessible, fidèle aux principes du Frutiger Aero qui a toujours placé l'humain au centre de ses préoccupations.
+
+### Le nom JobAero — un écho à l'aesthetic
+
+Le nom JobAero est bien plus qu'un simple identifiant — c'est une promesse visuelle et émotionnelle qui se lit dès le premier regard.
+
+Job — le mot est universel, immédiatement compréhensible dans toutes les langues et toutes les cultures. Il renvoie directement à la recherche d'emploi, au monde professionnel, à l'ambition et à la construction de soi. Simple, direct et efficace, il ancre instantanément la plateforme dans son domaine d'activité sans ambiguïté possible. L'utilisateur sait dès le premier instant où il se trouve et ce que la plateforme lui offre.
+
+Aero — c'est là que le nom prend toute sa profondeur. Aero évoque avant tout la légèreté, l'air et l'atmosphère — une sensation d'espace ouvert, de liberté et de fluidité. Il renvoie directement au Frutiger Aero, l'aesthetic qui guide toute l'identité visuelle de la plateforme, créant ainsi une cohérence totale entre le nom, le design et les valeurs portées par 
+JobAero. 
+
+Aero c'est aussi l'idée que trouver un emploi ne devrait pas être lourd, compliqué ou oppressant — au contraire, cela devrait être aérien, naturel, presque évident.
+
+Ensemble, Job + Aero forment un nom qui résume parfaitement la philosophie de la plateforme : une recherche d'emploi légère, sereine et moderne. Comme une respiration. Comme si les opportunités professionnelles flottaient dans l'air, à portée de main, dans une atmosphère douce et lumineuse fidèle à l'esprit du Frutiger Aero.
