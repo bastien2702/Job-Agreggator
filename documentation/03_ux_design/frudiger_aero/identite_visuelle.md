@@ -9,78 +9,78 @@
 
 ### Fond d'écran
 
-Blanc principal : #FFFFFF
-Vert menthe flou (tache gauche) : #C8F0E0
-Bleu ciel flou (tache droite) : #D6EEF8
+![#FFFFFF](https://via.placeholder.com/15/FFFFFF/FFFFFF.png) Blanc principal : `#FFFFFF`
+![#C8F0E0](https://via.placeholder.com/15/C8F0E0/C8F0E0.png) Vert menthe flou (tache gauche) : `#C8F0E0`
+![#D6EEF8](https://via.placeholder.com/15/D6EEF8/D6EEF8.png) Bleu ciel flou (tache droite) : `#D6EEF8`
 
 
 ### Navigation (header)
 
-Fond navbar : #FFFFFF
-Texte liens (Emplois, Entreprises...) : #4A4A6A
-Bouton Profil (fond vert) : #3DBE82
-Texte bouton Profil : #FFFFFF
+![#FFFFFF](https://via.placeholder.com/15/FFFFFF/FFFFFF.png) Fond navbar : `#FFFFFF`
+![#4A4A6A](https://via.placeholder.com/15/4A4A6A/4A4A6A.png) Texte liens (Emplois, Entreprises...) : `#4A4A6A`
+![#3DBE82](https://via.placeholder.com/15/3DBE82/3DBE82.png) Bouton Profil (fond vert) : `#3DBE82`
+![#FFFFFF](https://via.placeholder.com/15/FFFFFF/FFFFFF.png) Texte bouton Profil : `#FFFFFF`
 
 
 ### Titre et textes
 
-Titre principal "Trouvez l'emploi de vos rêves" : #1A1A2E
-Sous-titre : #9B9BB0
+![#1A1A2E](https://via.placeholder.com/15/1A1A2E/1A1A2E.png) Titre principal "Trouvez l'emploi de vos rêves" : `#1A1A2E`
+![#9B9BB0](https://via.placeholder.com/15/9B9BB0/9B9BB0.png) Sous-titre : `#9B9BB0`
 
 
 ### Barre de recherche
 
-Fond : #FFFFFF
-Bordure : #E8E8F0
-Icônes recherche : #3DBE82
-Texte placeholder : #9B9BB0
-Bouton "Rechercher" : #3DBE82
-Texte bouton : #FFFFFF
+![#FFFFFF](https://via.placeholder.com/15/FFFFFF/FFFFFF.png) Fond : `#FFFFFF`
+![#E8E8F0](https://via.placeholder.com/15/E8E8F0/E8E8F0.png) Bordure : `#E8E8F0`
+![#3DBE82](https://via.placeholder.com/15/3DBE82/3DBE82.png) Icônes recherche : `#3DBE82`
+![#9B9BB0](https://via.placeholder.com/15/9B9BB0/9B9BB0.png) Texte placeholder : `#9B9BB0`
+![#3DBE82](https://via.placeholder.com/15/3DBE82/3DBE82.png) Bouton "Rechercher" : `#3DBE82`
+![#FFFFFF](https://via.placeholder.com/15/FFFFFF/FFFFFF.png) Texte bouton : `#FFFFFF`
 
 
 ### Catégories populaires
 
-Fond des cards : #FFFFFF
-Bordure cards : #E8E8F0
-Fond icônes (cercle vert) : #EBF9F3
-Icônes : #3DBE82
-Texte catégorie : #1A1A2E
-Texte nombre d'offres : #9B9BB0
+![#FFFFFF](https://via.placeholder.com/15/FFFFFF/FFFFFF.png) Fond des cards : `#FFFFFF`
+![#E8E8F0](https://via.placeholder.com/15/E8E8F0/E8E8F0.png) Bordure cards : `#E8E8F0`
+![#EBF9F3](https://via.placeholder.com/15/EBF9F3/EBF9F3.png) Fond icônes (cercle vert) : `#EBF9F3`
+![#3DBE82](https://via.placeholder.com/15/3DBE82/3DBE82.png) Icônes : `#3DBE82`
+![#1A1A2E](https://via.placeholder.com/15/1A1A2E/1A1A2E.png) Texte catégorie : `#1A1A2E`
+![#9B9BB0](https://via.placeholder.com/15/9B9BB0/9B9BB0.png) Texte nombre d'offres : `#9B9BB0`
 
 
 ### Cards offres récentes
 
-Fond cards : #FFFFFF
-Bordure : #E8E8F0
-Titre offre : #1A1A2E
-Nom entreprise : #9B9BB0
-Texte description : #4A4A6A
-Tags (React, Figma...) fond : #F0F0F8
-Tags texte : #6B6B8A
-Lien "Voir tout" : #3DBE82
+![#FFFFFF](https://via.placeholder.com/15/FFFFFF/FFFFFF.png) Fond cards : `#FFFFFF`
+![#E8E8F0](https://via.placeholder.com/15/E8E8F0/E8E8F0.png) Bordure : `#E8E8F0`
+![#1A1A2E](https://via.placeholder.com/15/1A1A2E/1A1A2E.png) Titre offre : `#1A1A2E`
+![#9B9BB0](https://via.placeholder.com/15/9B9BB0/9B9BB0.png) Nom entreprise : `#9B9BB0`
+![#4A4A6A](https://via.placeholder.com/15/4A4A6A/4A4A6A.png) Texte description : `#4A4A6A`
+![#F0F0F8](https://via.placeholder.com/15/F0F0F8/F0F0F8.png) Tags fond : `#F0F0F8`
+![#6B6B8A](https://via.placeholder.com/15/6B6B8A/6B6B8A.png) Tags texte : `#6B6B8A`
+![#3DBE82](https://via.placeholder.com/15/3DBE82/3DBE82.png) Lien "Voir tout" : `#3DBE82`
 
 
 ### Section newsletter
 
-Fond card : #FFFFFF
-Bordure : #E8E8F0
-Titre : #1A1A2E
-Sous-titre : #9B9BB0
-Placeholder email : #9B9BB0
-Bouton : #3DBE82
+![#FFFFFF](https://via.placeholder.com/15/FFFFFF/FFFFFF.png) Fond card : `#FFFFFF`
+![#E8E8F0](https://via.placeholder.com/15/E8E8F0/E8E8F0.png) Bordure : `#E8E8F0`
+![#1A1A2E](https://via.placeholder.com/15/1A1A2E/1A1A2E.png) Titre : `#1A1A2E`
+![#9B9BB0](https://via.placeholder.com/15/9B9BB0/9B9BB0.png) Sous-titre : `#9B9BB0`
+![#9B9BB0](https://via.placeholder.com/15/9B9BB0/9B9BB0.png) Placeholder email : `#9B9BB0`
+![#3DBE82](https://via.placeholder.com/15/3DBE82/3DBE82.png) Bouton : `#3DBE82`
 
 
 ### Footer
 
-Fond : #FFFFFF
-Texte titres colonnes : #1A1A2E
-Texte liens : #4A4A6A
-Texte description JobAero : #9B9BB0
+![#FFFFFF](https://via.placeholder.com/15/FFFFFF/FFFFFF.png) Fond : `#FFFFFF`
+![#1A1A2E](https://via.placeholder.com/15/1A1A2E/1A1A2E.png) Texte titres colonnes : `#1A1A2E`
+![#4A4A6A](https://via.placeholder.com/15/4A4A6A/4A4A6A.png) Texte liens : `#4A4A6A`
+![#9B9BB0](https://via.placeholder.com/15/9B9BB0/9B9BB0.png) Texte description JobAero : `#9B9BB0`
 
 
-## Expliquation du choix des couleurs
+## Explication du choix des couleurs
 
-### Le bleu clair
+### Le bleu ciel
 
 Le bleu ciel est une teinte sereine et délicate, imprégnée d'une sensation apaisante et aérienne. Obtenu en mêlant le bleu et le blanc, il représente la version la plus douce et la plus lumineuse de la couleur bleue. Sur la roue chromatique, il se situe entre le bleu et le vert — une nuance froide reconnue pour ses qualités apaisantes et ses vertus visuelles stabilisatrices. Inspiré directement de la couleur du ciel, le bleu ciel est une teinte dont on ne se lasse pas, naturellement associée à l'air, à la respiration et au souffle.
 
@@ -98,7 +98,8 @@ Au-delà de ses vertus apaisantes, le bleu ciel est également associé à la co
 
 #### Un choix ancré dans nos valeurs
 
-Dans notre palette, le bleu ciel apparaît sous forme de taches floues et translucides en arrière-plan, en dialogue direct avec le vert menthe. Ensemble, ces deux teintes créent cette atmosphère caractéristique du Frutiger Aero — légère, naturelle et lumineuse — où le numérique semble respirer. Ce choix renforce l'identité visuelle du site en communiquant immédiatement des valeurs de confiance, d'ouverture et de sérénité, indispensabl
+Dans notre palette, le bleu ciel apparaît sous forme de taches floues et translucides en arrière-plan, en dialogue direct avec le vert menthe. Ensemble, ces deux teintes créent cette atmosphère caractéristique du Frutiger Aero — légère, naturelle et lumineuse — où le numérique semble respirer. Ce choix renforce l'identité visuelle du site en communiquant immédiatement des valeurs de confiance, d'ouverture et de sérénité, indispensables pour une plateforme qui accompagne les utilisateurs dans leur recherche d'emploi.
+
 
 ### Le vert menthe
 
@@ -108,19 +109,20 @@ Le vert menthe est une nuance douce et lumineuse qui occupe une place particuli�
 
 Le vert, dans toutes ses nuances, est universellement associé à la croissance, à la nature, à l'écologie et au printemps. Il symbolise la prospérité, la fraîcheur et le progrès. Le vert menthe et le vert clair portent plus spécifiquement les valeurs de nouveauté et de nouveaux départs — une teinte qui évoque l'optimisme, l'espoir et la renaissance. En psychologie des couleurs, cette nuance procure une sensation de détente et de renouveau, améliore l'humeur et encourage à aller de l'avant.
 
-### Vitalité et créativité
+#### Vitalité et créativité
 
 Au-delà de l'apaisement, le vert menthe est également associé à la vitalité. Sa vivacité douce favorise la créativité et l'épanouissement. C'est une couleur liée aux émotions positives, capable d'être utilisée aussi bien comme couleur de base que comme couleur d'accent sans jamais alourdir l'ensemble visuel. Les marques l'utilisent d'ailleurs largement pour communiquer leurs engagements environnementaux, leur lien avec la santé et l'énergie verte.
 
-### Harmonie et équilibre
+#### Harmonie et équilibre
 
 Plus qu'une simple couleur, le vert menthe incarne une vibration intérieure — un murmure d'équilibre dans un monde souvent saturé visuellement. Il évoque l'harmonie subtile entre le corps et l'esprit, une respiration douce qui dissipe les tensions. Sa profondeur symbolique parle de sérénité retrouvée, de sécurité silencieuse, d'un refuge léger où vitalité et apaisement coexistent naturellement. Ce reflet d'eau douce rappelle la clarté de l'âme tranquille, la paix qui s'installe après la tourmente.
 
-### Un choix ancré dans nos valeurs
+#### Un choix ancré dans nos valeurs
 
 Dans notre palette, le vert menthe apparaît sous forme de taches floues et translucides en arrière-plan, créant cette sensation caractéristique du Frutiger Aero où la nature semble littéralement transparaître derrière l'interface numérique. Ce choix n'est pas anodin : il renforce l'identité visuelle du site en communiquant immédiatement des valeurs de fraîcheur, d'accessibilité et d'optimisme — des qualités essentielles pour une plateforme qui ambitionne d'accompagner les utilisateurs vers de nouvelles opportunités professionnelles.
 
-### le blanc 
+
+### Le blanc
 
 Le blanc est une couleur paradoxale et profondément symbolique, qui occupe une place unique dans la psychologie des couleurs. D'un point de vue scientifique, il représente une omniprésence de lumière — la totalité du spectre lumineux visible réuni en une seule teinte. C'est précisément cette association naturelle à la lumière qui en fait une couleur chargée de sens, à la fois simple et infiniment riche.
 
@@ -141,11 +143,14 @@ Le blanc porte également une dimension de sagesse et de connaissance, héritée
 Dans notre palette, le blanc est la couleur dominante — celle qui structure l'ensemble de l'interface. Il sert de toile de fond neutre et lumineuse sur laquelle le vert menthe et le bleu ciel peuvent pleinement exprimer leur douceur et leur légèreté. Ensemble, ces trois couleurs forment un triptyque cohérent et harmonieux, parfaitement aligné avec les valeurs du Frutiger Aero : clarté, accessibilité, modernité et harmonie entre nature et technologie. Le blanc garantit également une lisibilité optimale pour tous les utilisateurs, quel que soit leur profil — un critère essentiel pour une plateforme qui se veut universelle et inclusive.
 
 
-## Le style frudiger aero
+## Le style Frutiger Aero
 
 Le style Frutiger Aero a guidé l'ensemble des choix visuels de JobAero. Né entre 2004 et 2013, cet aesthetic incarne une vision optimiste et humaniste du numérique, où la nature et la technologie coexistent en parfaite harmonie. Sa palette naturelle dominée par le blanc, le vert menthe et le bleu ciel, ses effets de transparence et de verre, ses formes organiques et ses dégradés lumineux se retrouvent dans chaque élément de l'interface — du fond d'écran aux cards, en passant par les boutons, les icônes et la typographie.
+
 Ce n'est pas un simple habillage graphique : c'est une direction artistique cohérente qui traduit visuellement les valeurs de la plateforme. Chaque couleur, chaque effet visuel, chaque choix typographique a été pensé pour créer une expérience utilisateur apaisante, moderne et accessible — fidèle à l'esprit du Frutiger Aero qui promettait, à son époque, un futur propre, lumineux et bienveillant.
-Pour une présentation complète et détaillée de cet aesthetic — son histoire, son identité musicale, ses références culturelles et son créateur — consulter le fichier presentation.md.
+
+Pour une présentation complète et détaillée de cet aesthetic — son histoire, son identité musicale, ses références culturelles et son créateur — consulter le fichier [presentation.md](presentation.md).
+
 
 ## Choix du style
 
@@ -171,11 +176,8 @@ L'aspect technologique du Frutiger Aero, inspiré des interfaces des années 200
 
 Le nom JobAero est bien plus qu'un simple identifiant — c'est une promesse visuelle et émotionnelle qui se lit dès le premier regard.
 
-Job — le mot est universel, immédiatement compréhensible dans toutes les langues et toutes les cultures. Il renvoie directement à la recherche d'emploi, au monde professionnel, à l'ambition et à la construction de soi. Simple, direct et efficace, il ancre instantanément la plateforme dans son domaine d'activité sans ambiguïté possible. L'utilisateur sait dès le premier instant où il se trouve et ce que la plateforme lui offre.
+**Job** — le mot est universel, immédiatement compréhensible dans toutes les langues et toutes les cultures. Il renvoie directement à la recherche d'emploi, au monde professionnel, à l'ambition et à la construction de soi. Simple, direct et efficace, il ancre instantanément la plateforme dans son domaine d'activité sans ambiguïté possible. L'utilisateur sait dès le premier instant où il se trouve et ce que la plateforme lui offre.
 
-Aero — c'est là que le nom prend toute sa profondeur. Aero évoque avant tout la légèreté, l'air et l'atmosphère — une sensation d'espace ouvert, de liberté et de fluidité. Il renvoie directement au Frutiger Aero, l'aesthetic qui guide toute l'identité visuelle de la plateforme, créant ainsi une cohérence totale entre le nom, le design et les valeurs portées par 
-JobAero. 
+**Aero** — c'est là que le nom prend toute sa profondeur. Aero évoque avant tout la légèreté, l'air et l'atmosphère — une sensation d'espace ouvert, de liberté et de fluidité. Il renvoie directement au Frutiger Aero, l'aesthetic qui guide toute l'identité visuelle de la plateforme, créant ainsi une cohérence totale entre le nom, le design et les valeurs portées par JobAero. Aero c'est aussi l'idée que trouver un emploi ne devrait pas être lourd, compliqué ou oppressant — au contraire, cela devrait être aérien, naturel, presque évident.
 
-Aero c'est aussi l'idée que trouver un emploi ne devrait pas être lourd, compliqué ou oppressant — au contraire, cela devrait être aérien, naturel, presque évident.
-
-Ensemble, Job + Aero forment un nom qui résume parfaitement la philosophie de la plateforme : une recherche d'emploi légère, sereine et moderne. Comme une respiration. Comme si les opportunités professionnelles flottaient dans l'air, à portée de main, dans une atmosphère douce et lumineuse fidèle à l'esprit du Frutiger Aero.
+Ensemble, **Job + Aero** forment un nom qui résume parfaitement la philosophie de la plateforme : une recherche d'emploi légère, sereine et moderne. Comme une respiration. Comme si les opportunités professionnelles flottaient dans l'air, à portée de main, dans une atmosphère douce et lumineuse fidèle à l'esprit du Frutiger Aero.
