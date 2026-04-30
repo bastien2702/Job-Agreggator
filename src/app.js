@@ -5,7 +5,7 @@ const app = express()
 app.use(express.json())
 
 app.use('/auth', require('./routes/auth'))
-app.use('/offers', require('./routes/offers'))
+app.use('/offers', require('./routes/offres'))
 app.use('/admin', require('./routes/admin'))
 app.use('/ingestion', require('./routes/ingestion'))
 
