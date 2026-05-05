@@ -4,7 +4,7 @@ const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const pool = require('../config/db')
 
-router.post('/login', async (req, res, next) => {
+router.post('/register', async (req, res, next) => {
   try {
     const { email, password } = req.body
 
@@ -18,8 +18,8 @@ router.post('/login', async (req, res, next) => {
       [email]
     )
 
-     if (users.length === 0) {
-      return res.status(401).json({ error: 'Email ou mot de passe incorrect' })
+     if (users.length > 0) {
+      return res.status(400).json({ error: 'Email déjà utilisé' })
     }
 
         const user = users[0]
