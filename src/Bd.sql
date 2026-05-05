@@ -8,3 +8,16 @@ CREATE TABLE IF NOT EXISTS users (
   role ENUM('user', 'admin') NOT NULL DEFAULT 'user',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+
+CREATE TABLE IF NOT EXISTS offers (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  company VARCHAR(255),
+  location VARCHAR(255),
+  contract_type VARCHAR(50),
+  salary VARCHAR(100),
+  description TEXT,
+  source VARCHAR(100) DEFAULT 'welovedevs',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
