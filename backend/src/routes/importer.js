@@ -5,10 +5,13 @@ const authMiddleware = require('../middlewares/auth')
 
 
 const adminMiddleware = (req, res, next) => {
-    if (req.user.role !== 'admin') {
-        return res.status(403).json({ error: 'Accès interdit' })
-    }
-    next()
+  if (!req.user) {
+    return res.status(401).json({ error: 'Non authentifié' })
+  }
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Accès interdit' })
+  }
+  next()
 }
 
 const normalizeOffer = (job) => ({
@@ -24,17 +27,24 @@ const normalizeOffer = (job) => ({
 
 router.post('/trigger', authMiddleware, adminMiddleware, async (req, res, next) => {
   try {
-    const response = await fetch('https://epi-api.welovedevs.com/jobs', {
-      headers: {
-        'Authorization': `Bearer ${process.env.WELOVEDEVS_API_KEY}`
-      }
-    })
+const response = await fetch('https://epi-api.welovedevs.com/v1', {
+  headers: {
+    'X-API-KEY': process.env.WELOVEDEVS_API_KEY
+  }
+})
 
-    if (!response.ok) {
-      return res.status(502).json({ error: 'Erreur WeLoveDevs' })
-    }
 
+   if (!response.ok) {
+  const errorText = await response.text()
+  console.log('WeLoveDevs error:', response.status, errorText)
+  return res.status(502).json({ 
+    error: 'Erreur WeLoveDevs', 
+    status: response.status,
+    detail: errorText
+  })
+}
     const data = await response.json()
+    console.log('WeLoveDevs response:', JSON.stringify(data).slice(0, 500))
     const jobs = data.jobs || []
 
     let inserted = 0

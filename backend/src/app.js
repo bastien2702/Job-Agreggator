@@ -6,7 +6,7 @@ const app = express()
 const { globalLimiter } = require('./middlewares/Spam')
 
 app.use(cors({
-  origin: 'http://localhost',
+  origin: '*',
   credentials: true
 }))
 

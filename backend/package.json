@@ -19,6 +19,7 @@
   "homepage": "https://github.com/EpitechBachelorPromo2028/B-YEP-200-MAR-2-1-jobaggregator-4#readme",
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "express-rate-limit": "^8.4.1",
