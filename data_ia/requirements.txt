@@ -1,0 +1,10 @@
+spacy==3.7.4
+fr-core-news-sm @ https://github.com/explosion/spacy-models/releases/download/fr_core_news_sm-3.7.0/fr_core_news_sm-3.7.0-py3-none-any.whl
+requests==2.31.0
+psycopg2-binary==2.9.9
+sqlalchemy==2.0.29
+pydantic==2.6.4
+python-dotenv==1.0.1
+pytest==8.1.1
+pytest-asyncio==0.23.6
+ruff==0.4.1
