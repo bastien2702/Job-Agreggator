@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import OfferCard from '../components/OfferCard';
 import axios from 'axios';
 import MyButton from './MyButton';
+import aero from '../images/aero.png'
 
 const categories = [
   { label: 'Développement', count: '1 234 offres', icon: '💻', grad: 'linear-gradient(135deg, rgba(100,220,255,0.28), rgba(50,180,255,0.18))' },
@@ -172,13 +173,19 @@ const styles = {
   },
  
   /* ── Frutiger Aero layered background ── */
-  aeroBg: {
-    position: 'fixed',
-    inset: 0,
-    background: 'linear-gradient(160deg, #cef7ff 0%, #a8edda 30%, #b8f0ff 55%, #d4f5e8 75%, #e8fbff 100%)',
-    zIndex: -10,
-    pointerEvents: 'none',
-  },
+  // Dans Home.jsx, modifie l'objet styles
+// Dans Home.jsx
+aeroBg: {
+  position: 'fixed',
+  inset: 0,
+  backgroundImage: `url(${aero})`, 
+  backgroundSize: 'cover',
+  backgroundPosition: 'center',
+  backgroundAttachment: 'fixed', // Empêche l'image de bouger à l'intérieur du div
+  zIndex: -10,
+  pointerEvents: 'none',
+  transform: 'translateZ(0)',
+},
   aeroLayer1: {
     position: 'fixed',
     inset: 0,
