@@ -14,11 +14,10 @@ services:
       - "80:80"
     depends_on:
       - backend
-    
+
   database:
     image: mysql:8
     environment:
-    
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
       MYSQL_DATABASE: job_aggregator
     volumes:
@@ -26,10 +25,6 @@ services:
       - db_data:/var/lib/mysql
     ports:
       - "3306:3306"
-
-    restart : on-failure
-
-
 
 volumes:
   db_data:

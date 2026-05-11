@@ -26,7 +26,7 @@ router.get('/', authMiddleware, async (req, res, next) => {
     }
 
     const offset = (page - 1) * limit
-    query += ' ORDER BY date DESC LIMIT ? OFFSET ?'
+    query += ' ORDER BY created_at DESC LIMIT ? OFFSET ?'
     params.push(Number(limit), Number(offset))
 
     const [offers] = await pool.query(query, params)
