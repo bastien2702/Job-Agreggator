@@ -6,6 +6,17 @@ def test_normalize_title():
     assert result["title"] == "Développeur Python"
 
 def test_normalize_contrat():
-    offer = {"contrat": "Ce modèle de contrat de travail s'inscrit dans le cadre d'une relation."}
+    offer = {"contractTypes": ["Stage"]}
     result = normalize_offer(offer)
-    assert offer["contrat"]
+    assert result["contract_type"] == "stage"
+
+def test_normalize_salary():
+    offer = {}
+    result = normalize_offer(offer)
+    assert result["salary_min"] is None
+
+
+def test_normalize_location():
+   offer = {"formattedPlaces": ["Lille, France"]}
+   result = normalize_offer(offer)
+   assert result["location"] == "Lille"
