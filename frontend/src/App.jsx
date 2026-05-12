@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ClerkProvider, AuthenticateWithRedirectCallback } from '@clerk/clerk-react';
 import './index.css';
-
 
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
@@ -11,6 +11,8 @@ import Offres from './pages/Offres';
 import OfferDetail from './pages/OfferDetail';
 import Dashboard from './pages/Dashboard';
 import Admin from './pages/Admin';
+
+const clerkPubKey = process.env.REACT_APP_CLERK_PUBLISHABLE_KEY;
 
 function App() {
   const [user, setUser] = useState(null);
@@ -37,24 +39,27 @@ function App() {
   };
 
   return (
-    <BrowserRouter>
-      <Navbar user={user} onLogout={handleLogout} />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login onLogin={handleLogin} />} />
-        <Route path="/register" element={<Register onLogin={handleLogin} />} />
-        <Route path="/offres" element={<Offres />} />
-        <Route path="/offres/:id" element={<OfferDetail />} />
-        <Route
-          path="/dashboard"
-          element={user ? <Dashboard user={user} /> : <Navigate to="/login" />}
-        />
-        <Route
-          path="/admin"
-          element={user?.role === 'admin' ? <Admin /> : <Navigate to="/" />}
-        />
-      </Routes>
-    </BrowserRouter>
+    <ClerkProvider publishableKey={clerkPubKey}>
+      <BrowserRouter>
+        <Navbar user={user} onLogout={handleLogout} />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login onLogin={handleLogin} />} />
+          <Route path="/register" element={<Register onLogin={handleLogin} />} />
+          <Route path="/offres" element={<Offres />} />
+          <Route path="/offres/:id" element={<OfferDetail />} />
+          <Route path="/sso-callback" element={<AuthenticateWithRedirectCallback />} />
+          <Route
+            path="/dashboard"
+            element={user ? <Dashboard user={user} /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/admin"
+            element={user?.role === 'admin' ? <Admin /> : <Navigate to="/" />}
+          />
+        </Routes>
+      </BrowserRouter>
+    </ClerkProvider>
   );
 }
 
