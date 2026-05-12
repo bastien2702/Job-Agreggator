@@ -13,6 +13,7 @@ import Dashboard from './pages/Dashboard';
 import Admin from './pages/Admin';
 
 const clerkPubKey = process.env.REACT_APP_CLERK_PUBLISHABLE_KEY;
+console.log('Clerk key:', clerkPubKey);
 
 function App() {
   const [user, setUser] = useState(null);
