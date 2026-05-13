@@ -1,60 +1,58 @@
-import React, { useState, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { ClerkProvider, AuthenticateWithRedirectCallback, useUser } from '@clerk/clerk-react';
-import './index.css';
+import React, { useState, useEffect } from 'react'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { ClerkProvider, AuthenticateWithRedirectCallback, useUser } from '@clerk/clerk-react'
+import './index.css'
 
-import Navbar from './components/Navbar';
-import Home from './pages/Home';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Offres from './pages/Offres';
-import OfferDetail from './pages/OfferDetail';
-import Dashboard from './pages/Dashboard';
-import Admin from './pages/Admin';
+import Navbar from './components/Navbar'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import Register from './pages/Register'
+import Offres from './pages/Offres'
+import OfferDetail from './pages/OfferDetail'
+import Dashboard from './pages/Dashboard'
+import Admin from './pages/Admin'
 
-const clerkPubKey = process.env.REACT_APP_CLERK_PUBLISHABLE_KEY;
-console.log('Clerk key:', clerkPubKey);
+// ← Vite utilise import.meta.env au lieu de process.env
+const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
 
 function AppContent() {
-  const [user, setUser] = useState(null);
-  const { user: clerkUser, isSignedIn, isLoaded } = useUser();
+  const [user, setUser] = useState(null)
+  const { user: clerkUser, isSignedIn, isLoaded } = useUser()
 
-  // Charge le user depuis localStorage au démarrage
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const savedUser = localStorage.getItem('user');
-    if (token && savedUser) {
+    const savedUser = localStorage.getItem('user')
+    if (savedUser) {
       try {
-        setUser(JSON.parse(savedUser));
+        setUser(JSON.parse(savedUser))
       } catch {}
     }
-  }, []);
+  }, [])
 
   // Détecte la connexion via Clerk (Google, Microsoft, Apple)
   useEffect(() => {
-    if (!isLoaded) return;
+    if (!isLoaded) return
     if (isSignedIn && clerkUser) {
       const userData = {
         id: clerkUser.id,
         email: clerkUser.primaryEmailAddress?.emailAddress || clerkUser.emailAddresses?.[0]?.emailAddress,
         role: clerkUser.publicMetadata?.role || 'user',
         name: clerkUser.fullName || clerkUser.firstName,
-      };
-      setUser(userData);
-      localStorage.setItem('user', JSON.stringify(userData));
+      }
+      setUser(userData)
+      localStorage.setItem('user', JSON.stringify(userData))
     }
-  }, [isSignedIn, clerkUser, isLoaded]);
+  }, [isSignedIn, clerkUser, isLoaded])
 
   const handleLogin = (userData) => {
-    setUser(userData);
-    localStorage.setItem('user', JSON.stringify(userData));
-  };
+    setUser(userData)
+    localStorage.setItem('user', JSON.stringify(userData))
+  }
 
   const handleLogout = () => {
-    setUser(null);
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-  };
+    setUser(null)
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+  }
 
   return (
     <>
@@ -76,7 +74,7 @@ function AppContent() {
         />
       </Routes>
     </>
-  );
+  )
 }
 
 function App() {
@@ -86,7 +84,7 @@ function App() {
         <AppContent />
       </BrowserRouter>
     </ClerkProvider>
-  );
+  )
 }
 
-export default App;
+export default App

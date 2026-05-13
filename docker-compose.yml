@@ -12,7 +12,7 @@ services:
     build:
       context: ./frontend
       args:
-        REACT_APP_CLERK_PUBLISHABLE_KEY: pk_test_ZWxlY3RyaWMtaGVycmluZy02Mi5jbGVyay5hY2NvdW50cy5kZXYk
+        VITE_CLERK_PUBLISHABLE_KEY: pk_test_ZWxlY3RyaWMtaGVycmluZy02Mi5jbGVyay5hY2NvdW50cy5kZXYk
     ports:
       - "80:80"
     depends_on:
