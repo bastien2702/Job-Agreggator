@@ -1,58 +1,42 @@
-import React, { useState, useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { ClerkProvider, AuthenticateWithRedirectCallback, useUser } from '@clerk/clerk-react'
-import './index.css'
+import React, { useState, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ClerkProvider, AuthenticateWithRedirectCallback, useClerk } from '@clerk/clerk-react';
+import './index.css';
 
-import Navbar from './components/Navbar'
-import Home from './pages/Home'
-import Login from './pages/Login'
-import Register from './pages/Register'
-import Offres from './pages/Offres'
-import OfferDetail from './pages/OfferDetail'
-import Dashboard from './pages/Dashboard'
-import Admin from './pages/Admin'
+import Navbar from './components/Navbar';
+import Home from './pages/Home';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import Offres from './pages/Offres';
+import OfferDetail from './pages/OfferDetail';
+import Dashboard from './pages/Dashboard';
+import Admin from './pages/Admin';
 
-// ← Vite utilise import.meta.env au lieu de process.env
-const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
+const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
-function AppContent() {
-  const [user, setUser] = useState(null)
-  const { user: clerkUser, isSignedIn, isLoaded } = useUser()
+// ✅ Composant enfant — peut utiliser useClerk car il est DANS ClerkProvider
+function AppInner() {
+  const { signOut } = useClerk();
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
-    const savedUser = localStorage.getItem('user')
+    const savedUser = localStorage.getItem('user');
     if (savedUser) {
-      try {
-        setUser(JSON.parse(savedUser))
-      } catch {}
+      try { setUser(JSON.parse(savedUser)); } catch {}
     }
-  }, [])
-
-  // Détecte la connexion via Clerk (Google, Microsoft, Apple)
-  useEffect(() => {
-    if (!isLoaded) return
-    if (isSignedIn && clerkUser) {
-      const userData = {
-        id: clerkUser.id,
-        email: clerkUser.primaryEmailAddress?.emailAddress || clerkUser.emailAddresses?.[0]?.emailAddress,
-        role: clerkUser.publicMetadata?.role || 'user',
-        name: clerkUser.fullName || clerkUser.firstName,
-      }
-      setUser(userData)
-      localStorage.setItem('user', JSON.stringify(userData))
-    }
-  }, [isSignedIn, clerkUser, isLoaded])
+  }, []);
 
   const handleLogin = (userData) => {
-    setUser(userData)
-    localStorage.setItem('user', JSON.stringify(userData))
-  }
+    setUser(userData);
+    localStorage.setItem('user', JSON.stringify(userData));
+  };
 
-  const handleLogout = () => {
-    setUser(null)
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
-  }
+  const handleLogout = async () => {
+    await signOut(); // ✅ Déconnecte Clerk proprement
+    setUser(null);
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+  };
 
   return (
     <>
@@ -64,27 +48,22 @@ function AppContent() {
         <Route path="/offres" element={<Offres />} />
         <Route path="/offres/:id" element={<OfferDetail />} />
         <Route path="/sso-callback" element={<AuthenticateWithRedirectCallback />} />
-        <Route
-          path="/dashboard"
-          element={user ? <Dashboard user={user} /> : <Navigate to="/login" />}
-        />
-        <Route
-          path="/admin"
-          element={user?.role === 'admin' ? <Admin /> : <Navigate to="/" />}
-        />
+        <Route path="/dashboard" element={user ? <Dashboard user={user} /> : <Navigate to="/login" />} />
+        <Route path="/admin" element={user?.role === 'admin' ? <Admin /> : <Navigate to="/" />} />
       </Routes>
     </>
-  )
+  );
 }
 
+// ✅ Composant parent — contient ClerkProvider et BrowserRouter
 function App() {
   return (
     <ClerkProvider publishableKey={clerkPubKey}>
       <BrowserRouter>
-        <AppContent />
+        <AppInner />
       </BrowserRouter>
     </ClerkProvider>
-  )
+  );
 }
 
-export default App
+export default App;
