@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useUser } from '@clerk/clerk-react';
+import { useUser, useAuth } from '@clerk/clerk-react';
+import axios from 'axios';
 
 const personalities = [
   {
@@ -68,6 +69,7 @@ const personalities = [
 const Quiz = ({ onLogin }) => {
   const navigate = useNavigate();
   const { user: clerkUser } = useUser();
+  const { getToken } = useAuth();
   const [selectedPersonality, setSelectedPersonality] = useState(null);
   const [hovered, setHovered] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -76,25 +78,39 @@ const Quiz = ({ onLogin }) => {
     ? personalities.find(p => p.id === selectedPersonality)
     : personalities[2];
 
-  const handleFinish = () => {
+  const handleFinish = async () => {
     setLoading(true);
+    try {
+      const token = await getToken();
+      const email = clerkUser?.primaryEmailAddress?.emailAddress;
 
-    localStorage.setItem('personality', selectedPersonality || 'vert');
+      // Sync avec le backend MySQL
+      if (token && email) {
+        const res = await axios.post('http://localhost:3000/users/sync', {
+          email,
+          personality: selectedPersonality || 'vert',
+        }, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
 
-    if (clerkUser) {
-      const userData = {
-        id: clerkUser.id,
-        email: clerkUser.primaryEmailAddress?.emailAddress,
-        role: clerkUser.publicMetadata?.role || 'user',
-        name: clerkUser.fullName || clerkUser.firstName,
-        personality: selectedPersonality || 'vert',
-      };
-      localStorage.setItem('user', JSON.stringify(userData));
-      if (onLogin) onLogin(userData);
+        const userData = {
+          id: clerkUser.id,
+          email,
+          role: res.data.user?.role || 'user',
+          personality: selectedPersonality || 'vert',
+          name: clerkUser.fullName || clerkUser.firstName,
+        };
+
+        localStorage.setItem('user', JSON.stringify(userData));
+        localStorage.setItem('personality', selectedPersonality || 'vert');
+        if (onLogin) onLogin(userData);
+      }
+    } catch (err) {
+      console.error('Sync error:', err);
+    } finally {
+      setLoading(false);
+      navigate('/');
     }
-
-    setLoading(false);
-    navigate('/');
   };
 
   const handleSkip = () => {
@@ -167,7 +183,6 @@ const Quiz = ({ onLogin }) => {
           ))}
         </div>
 
-       
         {selectedPersonality && (() => {
           const sel = personalities.find(p => p.id === selectedPersonality);
           return (
@@ -206,7 +221,7 @@ const Quiz = ({ onLogin }) => {
             disabled={loading || !selectedPersonality}
           >
             <div style={styles.btnShine} />
-            {loading ? '⏳ Chargement...' : '🚀 Commencer !'}
+            {loading ? '⏳ Sauvegarde...' : '🚀 Commencer !'}
           </button>
         </div>
 
@@ -281,15 +296,10 @@ const styles = {
     textShadow: '0 1px 3px rgba(255,255,255,0.8)',
     margin: 0,
   },
-  sub: {
-    fontSize: 14, color: '#5a7a8a', fontWeight: 600, lineHeight: 1.5,
-  },
+  sub: { fontSize: 14, color: '#5a7a8a', fontWeight: 600, lineHeight: 1.5 },
   colorsGrid: {
-    display: 'flex',
-    gap: 14,
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    padding: '8px 0',
+    display: 'flex', gap: 14, flexWrap: 'wrap',
+    justifyContent: 'center', padding: '8px 0',
   },
   colorBtn: {
     width: 56, height: 56, borderRadius: '50%',
@@ -310,8 +320,7 @@ const styles = {
   },
   personalityLabel: {
     fontSize: 15, fontWeight: 800,
-    fontFamily: 'Varela Round, sans-serif',
-    margin: 0,
+    fontFamily: 'Varela Round, sans-serif', margin: 0,
   },
   personalityDesc: {
     fontSize: 13, color: '#4a6a7a', fontWeight: 500, lineHeight: 1.6, margin: 0,
@@ -319,9 +328,7 @@ const styles = {
   pickHint: {
     textAlign: 'center', fontSize: 13, color: '#8aaabb', fontWeight: 600, padding: '8px 0',
   },
-  actions: {
-    display: 'flex', gap: 12, marginTop: 4,
-  },
+  actions: { display: 'flex', gap: 12, marginTop: 4 },
   skipBtn: {
     background: 'rgba(255,255,255,0.5)',
     border: '1px solid rgba(255,255,255,0.8)',
@@ -337,12 +344,11 @@ const styles = {
     borderBottom: '2px solid rgba(0,150,100,0.35)',
     borderRadius: 14, padding: '14px',
     fontSize: 15, fontWeight: 800, color: '#1a5a4a',
-    cursor: 'pointer', marginTop: 0,
+    cursor: 'pointer',
     boxShadow: '0 4px 16px rgba(0,200,150,0.18), inset 0 1px 0 rgba(255,255,255,0.85)',
     fontFamily: 'Nunito, sans-serif',
     position: 'relative', overflow: 'hidden',
-    backdropFilter: 'blur(10px)',
-    transition: 'all 0.3s ease',
+    backdropFilter: 'blur(10px)', transition: 'all 0.3s ease',
   },
   btnShine: {
     position: 'absolute', top: 0, left: 0, right: 0, height: '50%',
