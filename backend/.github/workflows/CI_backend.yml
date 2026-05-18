@@ -8,9 +8,9 @@ jobs:
   security-and-tests:
     runs-on: self-hosted
     
-    defaults:
-      run:
-        working-directory: backend # Indique à GitHub de se placer dans ton dossier backend
+    # defaults:
+    #   run:
+    #     working-directory: backend # Indique à GitHub de se placer dans ton dossier backend
 
     steps:
       - name: Récupérer le code source
