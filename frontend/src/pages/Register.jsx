@@ -3,117 +3,55 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useSignUp } from '@clerk/clerk-react';
 import axios from 'axios';
 
-const personalities = [
-  {
-    color: '#FF4D4D',
-    gradient: 'linear-gradient(135deg, #FF4D4D, #DC1E1E)',
-    bg: 'linear-gradient(160deg, rgba(255,255,255,0.88) 0%, rgba(255,220,220,0.82) 100%)',
-    blobColor1: 'rgba(255,100,100,0.2)',
-    blobColor2: 'rgba(255,150,150,0.15)',
-    label: '🔴 Rouge — Sortir de sa zone de confort',
-    description: 'Tu aimes les défis, tu postules même sans remplir tous les critères. Tu cherches à te dépasser.',
-    emoji: '🔴',
-    id: 'rouge',
-  },
-  {
-    color: '#FF9800',
-    gradient: 'linear-gradient(135deg, #FF9800, #E66400)',
-    bg: 'linear-gradient(160deg, rgba(255,255,255,0.88) 0%, rgba(255,240,200,0.82) 100%)',
-    blobColor1: 'rgba(255,180,50,0.2)',
-    blobColor2: 'rgba(255,200,100,0.15)',
-    label: '🟠 Orange — Ambitieux & Créatif',
-    description: 'Tu veux un poste où tu peux innover, proposer tes idées et construire quelque chose de nouveau.',
-    emoji: '🟠',
-    id: 'orange',
-  },
-  {
-    color: '#F7C948',
-    gradient: 'linear-gradient(135deg, #F7C948, #D2A000)',
-    bg: 'linear-gradient(160deg, rgba(255,255,255,0.88) 0%, rgba(255,250,200,0.82) 100%)',
-    blobColor1: 'rgba(247,201,72,0.2)',
-    blobColor2: 'rgba(255,220,80,0.15)',
-    label: '🟡 Jaune — Épanoui & Collaboratif',
-    description: "Tu cherches un environnement bienveillant, une équipe soudée et un bon équilibre vie pro / perso.",
-    emoji: '🟡',
-    id: 'jaune',
-  },
-  {
-    color: '#00C896',
-    gradient: 'linear-gradient(135deg, #00C896, #009664)',
-    bg: 'linear-gradient(160deg, rgba(255,255,255,0.88) 0%, rgba(200,255,235,0.82) 100%)',
-    blobColor1: 'rgba(0,200,150,0.2)',
-    blobColor2: 'rgba(50,220,170,0.15)',
-    label: '🟢 Vert — Stable & Engagé',
-    description: "Tu privilégies la sécurité, l'impact social, les missions qui ont du sens sur le long terme.",
-    emoji: '🟢',
-    id: 'vert',
-  },
-  {
-    color: '#0099CC',
-    gradient: 'linear-gradient(135deg, #0099CC, #0064AA)',
-    bg: 'linear-gradient(160deg, rgba(255,255,255,0.88) 0%, rgba(210,240,255,0.82) 100%)',
-    blobColor1: 'rgba(0,150,220,0.2)',
-    blobColor2: 'rgba(50,180,255,0.15)',
-    label: '🔵 Bleu — Analytique & Expert',
-    description: "Tu vises l'excellence technique, tu préfères les rôles où ton expertise est reconnue et approfondie.",
-    emoji: '🔵',
-    id: 'bleu',
-  },
-  {
-    color: '#9B59B6',
-    gradient: 'linear-gradient(135deg, #9B59B6, #6E3296)',
-    bg: 'linear-gradient(160deg, rgba(255,255,255,0.88) 0%, rgba(230,210,255,0.82) 100%)',
-    blobColor1: 'rgba(155,89,182,0.2)',
-    blobColor2: 'rgba(180,130,220,0.15)',
-    label: '🟣 Violet — Visionnaire & Leader',
-    description: "Tu cherches à avoir de l'impact, à évoluer vers des postes de responsabilité et à influencer la stratégie.",
-    emoji: '🟣',
-    id: 'violet',
-  },
-];
-
-const Register = () => {
+const Register = ({ onLogin }) => {
   const navigate = useNavigate();
-  const { signUp, isLoaded } = useSignUp();
-  const [step, setStep] = useState('form');
+  const { signUp } = useSignUp();
+  const [form, setForm] = useState({ email: '', password: '', confirm: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [selectedPersonality, setSelectedPersonality] = useState(null);
-
-  const activePersonality = selectedPersonality
-    ? personalities.find(p => p.id === selectedPersonality)
-    : personalities[2]; // Jaune par défaut
 
   const handleSocialSignUp = async (strategy) => {
-  if (!isLoaded) return;
-  try {
-    // ✅ Si déjà connecté, on déconnecte d'abord
-    if (signUp.status === 'complete' || signUp.createdSessionId) {
-      await signUp.reload();
+    try {
+      await signUp.authenticateWithRedirect({
+        strategy,
+        redirectUrl: 'http://localhost/sso-callback',
+        redirectUrlComplete: 'http://localhost/quiz',
+      });
+    } catch (err) {
+      console.error('Clerk error:', err);
+      setError('Erreur : ' + (err.message || 'réessaie'));
     }
+  };
 
-    await signUp.authenticateWithRedirect({
-      strategy,
-      redirectUrl: '/sso-callback',
-      redirectUrlComplete: '/',
-    });
-  } catch (err) {
-    console.error(err);
-    setError('Erreur de connexion, réessaie.');
-  }
-};
-
-  const handleFinalSubmit = async () => {
+  const handleFormSubmit = async () => {
+    setError('');
+    if (form.password !== form.confirm) {
+      setError('Les mots de passe ne correspondent pas');
+      return;
+    }
+    if (!form.email || !form.password) {
+      setError('Merci de remplir tous les champs');
+      return;
+    }
+    if (form.password.length < 8) {
+      setError('Mot de passe trop court (8 caractères minimum)');
+      return;
+    }
     setLoading(true);
     try {
-      // Simulation d'appel API pour l'exemple
-      await axios.post('http://localhost:3000/auth/update-personality', {
-        personality: selectedPersonality,
+      await axios.post('http://localhost:3000/auth/register', {
+        email: form.email,
+        password: form.password,
       });
-      localStorage.setItem('personality', selectedPersonality);
-      navigate('/');
+      const res = await axios.post('http://localhost:3000/auth/login', {
+        email: form.email,
+        password: form.password,
+      });
+      localStorage.setItem('token', res.data.token);
+      onLogin(res.data.user);
+      navigate('/quiz'); // ← Redirige vers le quiz après inscription email
     } catch (err) {
-      setError("Erreur lors de l'enregistrement du profil");
+      setError(err.response?.data?.error || "Erreur lors de l'inscription");
     } finally {
       setLoading(false);
     }
@@ -121,159 +59,226 @@ const Register = () => {
 
   return (
     <div style={styles.page}>
-      {/* Blobs d'ambiance */}
-      <div style={{ ...styles.blob1, background: `radial-gradient(circle, ${activePersonality.blobColor1}, transparent 70%)` }} />
-      <div style={{ ...styles.blob2, background: `radial-gradient(circle, ${activePersonality.blobColor2}, transparent 70%)` }} />
+      <div style={styles.blob1} />
+      <div style={styles.blob2} />
 
-      {step === 'form' ? (
-        <div style={{ ...styles.card, background: activePersonality.bg }}>
-          <div style={styles.cardShine} />
-          <h1 style={styles.title}>Rejoindre JobAero 🚀</h1>
-          <p style={styles.sub}>Crée ton compte en un clic pour commencer</p>
+      <div style={styles.card}>
+        <div style={styles.cardShine} />
+        <Logo />
+        <h1 style={styles.title}>Créer un compte 🚀</h1>
+        <p style={styles.sub}>Rejoignez des milliers de candidats</p>
 
-          {error && <div style={styles.error}>{error}</div>}
+        {error && <div style={styles.error}>{error}</div>}
 
-          <div style={styles.socialBtnsVertical}>
-            <button style={styles.googleBtn} onClick={() => handleSocialSignUp('oauth_google')}>
-              <img src="https://www.google.com/favicon.ico" width="18" height="18" alt="G" />
-              Continuer avec Google
-            </button>
-            <button style={styles.microsoftBtn} onClick={() => handleSocialSignUp('oauth_microsoft')}>
-              <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg" width="18" height="18" alt="M" />
-              Continuer avec Microsoft
-            </button>
-            <button style={styles.appleBtn} onClick={() => handleSocialSignUp('oauth_apple')}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="white">
-                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
-              </svg>
-              Continuer avec Apple
-            </button>
-          </div>
-
-          <button style={styles.btn} onClick={() => setStep('quiz')}>
-             🎯 Passer au Quiz de personnalité
+        {/* Boutons sociaux */}
+        <div style={styles.socialBtns}>
+          <button style={styles.googleBtn} onClick={() => handleSocialSignUp('oauth_google')}>
+            <img src="https://www.google.com/favicon.ico" width="18" height="18" alt="Google" />
+            Google
           </button>
-
-          <p style={styles.footer}>
-            Déjà inscrit ? <Link to="/login" style={styles.link}>Se connecter</Link>
-          </p>
+          <button style={styles.microsoftBtn} onClick={() => handleSocialSignUp('oauth_microsoft')}>
+            <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg" width="18" height="18" alt="Microsoft" />
+            Microsoft
+          </button>
+          <button style={styles.appleBtn} onClick={() => handleSocialSignUp('oauth_apple')}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+            </svg>
+            Apple
+          </button>
         </div>
-      ) : (
-        /* --- SECTION QUIZ --- */
-        <div style={styles.quizCard}>
-          <div style={styles.quizHeader}>
-            <h2 style={styles.quizTitle}>Quelle est ta couleur ? 🎨</h2>
-            <p style={styles.quizSub}>Choisis la philosophie qui te correspond le mieux pour personnaliser ton expérience.</p>
-          </div>
 
-          <div style={styles.colorsGrid}>
-            {personalities.map((p) => (
-              <button
-                key={p.id}
-                onClick={() => setSelectedPersonality(p.id)}
-                style={{
-                  ...styles.colorBtn,
-                  background: p.gradient,
-                  transform: selectedPersonality === p.id ? 'scale(1.15)' : 'scale(1)',
-                  boxShadow: selectedPersonality === p.id ? `0 0 20px ${p.color}66` : 'none',
-                  border: selectedPersonality === p.id ? '3px solid white' : '2px solid transparent'
-                }}
-              >
-                <span style={styles.colorEmoji}>{p.emoji}</span>
-              </button>
-            ))}
-          </div>
-
-          <div style={{ 
-            ...styles.personalityCard, 
-            borderColor: activePersonality.color + '44',
-            background: activePersonality.color + '08'
-          }}>
-            <h3 style={{ ...styles.personalityLabel, color: activePersonality.color }}>{activePersonality.label}</h3>
-            <p style={styles.personalityDesc}>{activePersonality.description}</p>
-          </div>
-
-          <div style={styles.quizActions}>
-            <button style={styles.backBtn} onClick={() => setStep('form')}>←</button>
-            <button
-              style={{
-                ...styles.btn,
-                flex: 1,
-                background: selectedPersonality ? activePersonality.gradient : '#e0e0e0',
-                color: selectedPersonality ? 'white' : '#999',
-                border: 'none'
-              }}
-              onClick={handleFinalSubmit}
-              disabled={!selectedPersonality || loading}
-            >
-              {loading ? '⏳ Enregistrement...' : '🚀 Terminer mon profil'}
-            </button>
-          </div>
+        <div style={styles.separator}>
+          <div style={styles.separatorLine} />
+          <span style={styles.separatorText}>ou</span>
+          <div style={styles.separatorLine} />
         </div>
-      )}
+
+        <div style={styles.field}>
+          <label style={styles.label}>📧 Email</label>
+          <input style={styles.input} type="email" placeholder="vous@exemple.com"
+            value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
+        </div>
+        <div style={styles.field}>
+          <label style={styles.label}>🔒 Mot de passe</label>
+          <input style={styles.input} type="password" placeholder="8 caractères minimum"
+            value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} />
+        </div>
+        <div style={styles.field}>
+          <label style={styles.label}>🔒 Confirmer</label>
+          <input style={styles.input} type="password" placeholder="••••••••"
+            value={form.confirm} onChange={e => setForm({ ...form, confirm: e.target.value })}
+            onKeyDown={e => e.key === 'Enter' && handleFormSubmit()} />
+        </div>
+
+        <button style={styles.btn} onClick={handleFormSubmit} disabled={loading}>
+          <div style={styles.btnShine} />
+          {loading ? '⏳ Création...' : '✨ Continuer'}
+        </button>
+
+        <p style={styles.footer}>
+          Déjà un compte ?{' '}
+          <Link to="/login" style={styles.link}>Se connecter</Link>
+        </p>
+      </div>
     </div>
   );
 };
 
+const Logo = () => (
+  <div style={styles.logo}>
+    <div style={styles.logoIcon}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9" fill="url(#lg2)" />
+        <path d="M8 12l3 3 5-5" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <defs>
+          <linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#7FFFFF" />
+            <stop offset="100%" stopColor="#0099CC" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <span style={styles.logoText}>JobAero</span>
+  </div>
+);
+
 const styles = {
   page: {
-    minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-    padding: 24, position: 'relative', backgroundColor: '#f8fafc', overflow: 'hidden',
+    minHeight: '100vh',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+    position: 'relative',
   },
   blob1: {
-    position: 'fixed', top: '5%', right: '5%', width: 400, height: 400,
-    borderRadius: '50%', filter: 'blur(60px)', zIndex: 0, transition: 'all 0.8s ease',
+    position: 'fixed', top: '10%', right: '10%',
+    width: 350, height: 350, borderRadius: '50%',
+    background: 'radial-gradient(circle, rgba(100,220,255,0.2), transparent 70%)',
+    filter: 'blur(50px)', pointerEvents: 'none',
   },
   blob2: {
-    position: 'fixed', bottom: '5%', left: '5%', width: 350, height: 350,
-    borderRadius: '50%', filter: 'blur(60px)', zIndex: 0, transition: 'all 0.8s ease',
+    position: 'fixed', bottom: '10%', left: '10%',
+    width: 280, height: 280, borderRadius: '50%',
+    background: 'radial-gradient(circle, rgba(100,255,180,0.15), transparent 70%)',
+    filter: 'blur(40px)', pointerEvents: 'none',
   },
   card: {
-    backdropFilter: 'blur(20px)', borderRadius: 32, padding: 40, width: '100%', maxWidth: 420,
-    boxShadow: '0 20px 50px rgba(0,0,0,0.1)', display: 'flex', flexDirection: 'column', gap: 20,
-    position: 'relative', zIndex: 1, border: '1px solid rgba(255,255,255,0.7)',
+    background: 'linear-gradient(160deg, rgba(255,255,255,0.88) 0%, rgba(210,245,255,0.82) 100%)',
+    backdropFilter: 'blur(24px)',
+    WebkitBackdropFilter: 'blur(24px)',
+    border: '1px solid rgba(255,255,255,0.95)',
+    borderRadius: 28,
+    padding: '44px',
+    width: '100%',
+    maxWidth: 420,
+    boxShadow: '0 16px 60px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.9)',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 20,
+    position: 'relative',
+    overflow: 'hidden',
+    zIndex: 1,
   },
-  quizCard: {
-    background: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(20px)', borderRadius: 32,
-    padding: 40, width: '100%', maxWidth: 480, boxShadow: '0 20px 50px rgba(0,0,0,0.1)',
-    display: 'flex', flexDirection: 'column', gap: 24, position: 'relative', zIndex: 1,
+  cardShine: {
+    position: 'absolute', top: 0, left: 0, right: 0, height: '40%',
+    background: 'linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 100%)',
+    pointerEvents: 'none', borderRadius: '28px 28px 0 0',
   },
-  title: { fontSize: 28, fontWeight: 800, color: '#0f172a', margin: 0, textAlign: 'center' },
-  sub: { fontSize: 15, color: '#64748b', textAlign: 'center', marginTop: -10, marginBottom: 10 },
-  socialBtnsVertical: { display: 'flex', flexDirection: 'column', gap: 12 },
+  logo: { display: 'flex', alignItems: 'center', gap: 10 },
+  logoIcon: {
+    width: 40, height: 40, borderRadius: 12,
+    background: 'linear-gradient(135deg, rgba(255,255,255,0.9), rgba(180,235,255,0.8))',
+    border: '1px solid rgba(255,255,255,0.9)',
+    boxShadow: '0 2px 8px rgba(0,150,220,0.2)',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+  },
+  logoText: {
+    fontFamily: 'Varela Round, sans-serif',
+    fontSize: 22, color: '#1a5a7a',
+    textShadow: '0 1px 2px rgba(255,255,255,0.8)',
+  },
+  title: {
+    fontSize: 30, fontWeight: 900, color: '#1a3a4a',
+    fontFamily: 'Varela Round, sans-serif',
+    textShadow: '0 1px 3px rgba(255,255,255,0.8)',
+  },
+  sub: { fontSize: 14, color: '#5aaa90', fontWeight: 600, marginTop: -12 },
+  error: {
+    background: 'linear-gradient(135deg, rgba(255,200,200,0.6), rgba(255,180,180,0.4))',
+    border: '1px solid rgba(255,150,150,0.4)',
+    borderRadius: 12, padding: '12px 16px',
+    fontSize: 13, fontWeight: 700, color: '#aa2222',
+    backdropFilter: 'blur(8px)',
+  },
+  socialBtns: { display: 'flex', gap: 10 },
   googleBtn: {
-    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 14,
-    borderRadius: 16, border: '1px solid #e2e8f0', background: 'white', fontWeight: 600,
-    cursor: 'pointer', transition: 'all 0.2s'
+    flex: 1,
+    background: 'linear-gradient(160deg, rgba(255,255,255,0.9), rgba(240,245,255,0.85))',
+    border: '1px solid rgba(255,255,255,0.9)',
+    borderRadius: 14, padding: '12px 8px',
+    fontSize: 13, fontWeight: 700, color: '#1a3a4a',
+    cursor: 'pointer', display: 'flex', alignItems: 'center',
+    justifyContent: 'center', gap: 6,
+    boxShadow: '0 2px 12px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.9)',
+    fontFamily: 'Nunito, sans-serif', transition: 'all 0.2s ease',
   },
   microsoftBtn: {
-    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 14,
-    borderRadius: 16, border: '1px solid #e2e8f0', background: '#f8fafc', color: '#0078D4',
-    fontWeight: 600, cursor: 'pointer'
+    flex: 1,
+    background: 'linear-gradient(160deg, rgba(0,120,212,0.15), rgba(0,120,212,0.08))',
+    border: '1px solid rgba(0,120,212,0.3)',
+    borderRadius: 14, padding: '12px 8px',
+    fontSize: 13, fontWeight: 700, color: '#0078D4',
+    cursor: 'pointer', display: 'flex', alignItems: 'center',
+    justifyContent: 'center', gap: 6,
+    boxShadow: '0 2px 12px rgba(0,120,212,0.1)',
+    fontFamily: 'Nunito, sans-serif', transition: 'all 0.2s ease',
   },
   appleBtn: {
-    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 14,
-    borderRadius: 16, border: 'none', background: '#000', color: 'white',
-    fontWeight: 600, cursor: 'pointer'
+    flex: 1,
+    background: 'linear-gradient(160deg, rgba(0,0,0,0.85), rgba(30,30,30,0.9))',
+    border: '1px solid rgba(255,255,255,0.2)',
+    borderRadius: 14, padding: '12px 8px',
+    fontSize: 13, fontWeight: 700, color: 'white',
+    cursor: 'pointer', display: 'flex', alignItems: 'center',
+    justifyContent: 'center', gap: 6,
+    boxShadow: '0 2px 12px rgba(0,0,0,0.2)',
+    fontFamily: 'Nunito, sans-serif', transition: 'all 0.2s ease',
+  },
+  separator: { display: 'flex', alignItems: 'center', gap: 12 },
+  separatorLine: { flex: 1, height: 1, background: 'rgba(180,220,240,0.4)' },
+  separatorText: { fontSize: 12, color: '#8aaabb', fontWeight: 700 },
+  field: { display: 'flex', flexDirection: 'column', gap: 8 },
+  label: { fontSize: 13, fontWeight: 800, color: '#2a8a6a' },
+  input: {
+    background: 'linear-gradient(160deg, rgba(255,255,255,0.7), rgba(220,255,240,0.55))',
+    border: '1px solid rgba(255,255,255,0.85)',
+    borderRadius: 14, padding: '13px 16px',
+    fontSize: 14, color: '#1a3a4a', fontWeight: 600,
+    boxShadow: '0 2px 8px rgba(0,200,150,0.07), inset 0 1px 0 rgba(255,255,255,0.7)',
+    fontFamily: 'Nunito, sans-serif',
+    backdropFilter: 'blur(8px)', outline: 'none',
   },
   btn: {
-    padding: 16, borderRadius: 16, border: 'none', fontWeight: 700, fontSize: 15,
-    cursor: 'pointer', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', transition: 'all 0.3s'
+    background: 'linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(100,255,200,0.45) 40%, rgba(0,200,150,0.55) 100%)',
+    border: '1px solid rgba(255,255,255,0.85)',
+    borderBottom: '2px solid rgba(0,150,100,0.35)',
+    borderRadius: 14, padding: '14px',
+    fontSize: 15, fontWeight: 800, color: '#1a5a4a',
+    cursor: 'pointer', marginTop: 4,
+    boxShadow: '0 4px 16px rgba(0,200,150,0.18), inset 0 1px 0 rgba(255,255,255,0.85)',
+    fontFamily: 'Nunito, sans-serif',
+    position: 'relative', overflow: 'hidden',
+    backdropFilter: 'blur(10px)', transition: 'all 0.3s ease',
   },
-  colorsGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 15, margin: '10px 0' },
-  colorBtn: {
-    height: 60, borderRadius: 18, border: 'none', cursor: 'pointer',
-    display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.3s'
+  btnShine: {
+    position: 'absolute', top: 0, left: 0, right: 0, height: '50%',
+    background: 'linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 100%)',
+    pointerEvents: 'none', borderRadius: '14px 14px 0 0',
   },
-  colorEmoji: { fontSize: 24 },
-  personalityCard: { padding: 20, borderRadius: 20, border: '1px solid', transition: 'all 0.3s' },
-  personalityLabel: { margin: '0 0 8px 0', fontSize: 16, fontWeight: 800 },
-  personalityDesc: { margin: 0, fontSize: 14, color: '#475569', lineHeight: 1.5 },
-  quizActions: { display: 'flex', gap: 12 },
-  backBtn: { width: 60, borderRadius: 16, border: '1px solid #e2e8f0', background: 'white', cursor: 'pointer' },
-  footer: { textAlign: 'center', fontSize: 14, color: '#64748b' },
-  link: { color: '#00C896', fontWeight: 700, textDecoration: 'none' },
-  error: { padding: 12, borderRadius: 12, background: '#fee2e2', color: '#dc2626', fontSize: 14, fontWeight: 600 }
+  footer: { textAlign: 'center', fontSize: 13, color: '#7aaa99', fontWeight: 600 },
+  link: { color: '#00AA77', fontWeight: 800 },
 };
 
 export default Register;

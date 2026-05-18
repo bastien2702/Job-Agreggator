@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { ClerkProvider, AuthenticateWithRedirectCallback, useClerk } from '@clerk/clerk-react';
+import { ClerkProvider, AuthenticateWithRedirectCallback, useClerk, useUser } from '@clerk/clerk-react';
 import './index.css';
 
 import Navbar from './components/Navbar';
@@ -11,12 +11,13 @@ import Offres from './pages/Offres';
 import OfferDetail from './pages/OfferDetail';
 import Dashboard from './pages/Dashboard';
 import Admin from './pages/Admin';
+import Quiz from './pages/Quiz'
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
-// ✅ Composant enfant — peut utiliser useClerk car il est DANS ClerkProvider
 function AppInner() {
   const { signOut } = useClerk();
+  const { user: clerkUser, isSignedIn, isLoaded } = useUser();
   const [user, setUser] = useState(null);
 
   useEffect(() => {
@@ -26,13 +27,33 @@ function AppInner() {
     }
   }, []);
 
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (isSignedIn && clerkUser) {
+      const userData = {
+        id: clerkUser.id,
+        email: clerkUser.primaryEmailAddress?.emailAddress,
+        role: clerkUser.publicMetadata?.role || 'user',
+        name: clerkUser.fullName || clerkUser.firstName,
+      };
+      setUser(userData);
+      localStorage.setItem('user', JSON.stringify(userData));
+    } else if (isLoaded && !isSignedIn) {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        setUser(null);
+        localStorage.removeItem('user');
+      }
+    }
+  }, [isSignedIn, clerkUser, isLoaded]);
+
   const handleLogin = (userData) => {
     setUser(userData);
     localStorage.setItem('user', JSON.stringify(userData));
   };
 
   const handleLogout = async () => {
-    await signOut(); // ✅ Déconnecte Clerk proprement
+    await signOut();
     setUser(null);
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -50,12 +71,12 @@ function AppInner() {
         <Route path="/sso-callback" element={<AuthenticateWithRedirectCallback />} />
         <Route path="/dashboard" element={user ? <Dashboard user={user} /> : <Navigate to="/login" />} />
         <Route path="/admin" element={user?.role === 'admin' ? <Admin /> : <Navigate to="/" />} />
+        <Route path="/quiz" element={<Quiz onLogin={handleLogin} />} />
       </Routes>
     </>
   );
 }
 
-// ✅ Composant parent — contient ClerkProvider et BrowserRouter
 function App() {
   return (
     <ClerkProvider publishableKey={clerkPubKey}>
