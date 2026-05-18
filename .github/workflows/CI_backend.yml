@@ -1,0 +1,40 @@
+name: Validation et Sécurisation du Backend
+
+on:
+  push:
+  pull_request:
+    branches: [ "main", "develop" ]
+
+jobs:
+  security-and-tests:
+    runs-on: ubuntu-latest
+    
+    defaults:
+      run:
+        working-directory: backend # Indique à GitHub de se placer dans ton dossier backend
+
+    steps:
+      - name: Récupérer le code source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Requis pour que Gitleaks puisse scanner l'historique complet
+
+      - name: Scanner les fuites de secrets (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configurer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Si tu as remis ton package-lock.json, tu peux réutiliser 'npm ci'
+      - name: Installer les dépendances
+        run: npm install
+
+      - name: Scanner les vulnérabilités (npm audit)
+        run: npm audit --audit-level=high
+
+      - name: Lancer les tests automatiques
+        run: npm test
