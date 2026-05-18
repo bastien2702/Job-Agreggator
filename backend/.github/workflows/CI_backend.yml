@@ -2,12 +2,11 @@ name: Validation et Sécurisation du Backend
 
 on:
   push:
-  pull_request:
-    branches: [ "main", "develop" ]
+    branches: [ "main", "develop", "CI-backend" ]
 
 jobs:
   security-and-tests:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     
     defaults:
       run:
