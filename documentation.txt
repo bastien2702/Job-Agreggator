@@ -1,0 +1,115 @@
+{
+  "totalCount": 378,
+  "values": [
+    {
+      "companyId": "5Qz4LAMygzbmPiFYBS0eUoUgHIB3",
+      "contractTypes": [
+        "permanent"
+      ],
+      "createdAt": 1717498509704000,
+      "creatorId": "0eECMsCDVfTNgd3AUvKvxmIaxuQ2",
+      "descriptionPreview": "Sensefuel\nFondée en 2017 par Christophe et Stéphane, Sensefuel développe une plateforme SaaS de recherche e-commerce et de découverte produits fondée sur une puissante technologie de Deep Learning.\nAvec plus de 100 clients en France et en Europe, Sensefuel offre ses services à de multiples acteurs de l’e-commerce. La solution permet à nos clients d’optimiser leur performance en améliorant les taux",
+      "details": {
+        "contracts": {
+          "permanent": true
+        },
+        "locale": "fr",
+        "places": {
+          "EiVSdWUgSGVyZ8OpLCBWaWxsZW5ldXZlLWQnQXNjcSwgRnJhbmNlIi4qLAoUChIJSzxV96_XwkcRrWy0Bekn4CcSFAoSCTPi0kHK18JHEVmH1lTO66jt": {
+            "position": 0,
+            "precise": true,
+            "updatedAt": 1717498298472
+          }
+        },
+        "professionId": "-Mx44QoDU81SRDJrb13z",
+        "remotePolicy": {
+          "daysPerWeek": 3,
+          "frequency": "hybrid"
+        },
+        "requiredExperience": 3,
+        "salary": {
+          "currency": "€",
+          "max": 60,
+          "min": 45,
+          "recurrence": "year",
+          "maxPerYear": 60
+        }
+      },
+      "helmetHandle": "kGIpYyX9QHeZeulzRy67",
+      "id": "-NzXrt3saSop7HS6YEKK",
+      "lastUpdate": 1776766986369000,
+      "publishDate": 1776766986369000,
+      "premium": true,
+      "profession": {
+        "algoliaKeyword": "backend",
+        "langContent": {
+          "en": {
+            "displayName": "Back-end developer",
+            "name": "Back-end developer"
+          },
+          "fr": {
+            "displayName": "Développeur·euse Back-end",
+            "name": "Développeur Back-end"
+          }
+        }
+      },
+      "seoAlias": "senior-backend-developer-sensefuel",
+      "skillsList": [
+        {
+          "name": "Javascript",
+          "value": 50
+        },
+        {
+          "name": "NodeJS",
+          "value": 50
+        },
+        {
+          "name": "Docker",
+          "value": 50
+        }
+      ],
+      "status": "JOB_PUBLISHED",
+      "title": "Senior Back-End Developer",
+      "smallCompany": {
+        "companyName": "Sensefuel",
+        "handle": "vs1r7aaTbKJhUp31PU8b",
+        "id": "5Qz4LAMygzbmPiFYBS0eUoUgHIB3",
+        "seoAlias": "sensefuel",
+        "gallery": {
+          "handle": "TQ7PBjdeRcu2IkOp5Kjf"
+        },
+        "companyType": 4,
+        "companyTypeExplicit": "software_publisher",
+        "sectors": [
+          "SAAS",
+          "B_B",
+          "E_Commerce_Marketplaces"
+        ]
+      },
+      "_geoloc": [
+        {
+          "lat": 50.6048844,
+          "lng": 3.156265
+        }
+      ],
+      "objectID": "-NzXrt3saSop7HS6YEKK",
+      "formattedPlaces": [
+        "Villeneuve-d'Ascq, France"
+      ],
+      "type": "company_job",
+      "application30Days": true,
+      "reference": "NZXRT3SA",
+      "ranking": 10,
+      "analytics": {
+        "applications": 13,
+        "applyBtnClicks": 20,
+        "atsApplications": 0,
+        "cta": 1.518691588785047,
+        "ctr": 2.336448598130841,
+        "remoteApplications": 0,
+        "totalApplications": 13,
+        "updatedAt": 1778520684346000,
+        "visitsCount": 856
+      }
+    }
+  ]
