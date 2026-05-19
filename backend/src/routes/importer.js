@@ -16,11 +16,11 @@ const adminMiddleware = (req, res, next) => {
 
 const normalizeOffer = (job) => ({
   title: job.title || 'Sans titre',
-  company: job.company?.name || 'Inconnue',
-  location: job.city || job.location || 'Non précisé',
-  contract_type: job.contractType || 'Non précisé',
-  salary: job.salary ? `${job.salary.min}€ - ${job.salary.max}€` : 'Non précisé',
-  description: job.description || '',
+  company: job.smallCompany?.companyName || job.company?.name || 'Inconnue',
+  location: job.formattedPlaces?.[0]?.split(',')[0]?.trim() || job.city || job.location || 'Non précisé',
+  contract_type: job.contractTypes?.[0] || job.contractType || 'Non précisé',
+  salary: job.details?.salary ? `${job.details.salary.min || '?'}€ - ${job.details.salary.max || '?'}€` : 'Non précisé',
+  description: job.descriptionPreview || job.description || '',
   source: 'welovedevs'
 })
 
@@ -45,7 +45,7 @@ const response = await fetch('https://epi-api.welovedevs.com/v1', {
 }
     const data = await response.json()
     console.log('WeLoveDevs response:', JSON.stringify(data).slice(0, 500))
-    const jobs = data.jobs || []
+    const jobs = data.values || data.jobs || []
 
     let inserted = 0
     let skipped = 0

@@ -3,19 +3,36 @@ const router = express.Router()
 const pool = require('../config/db')
 const authMiddleware = require('../middlewares/auth')
 
-router.get('/', authMiddleware, async (req, res, next) => {
+const normalizeWldOffer = (o) => ({
+  id: o.id,
+  title: o.title || 'Sans titre',
+  company: o.smallCompany?.companyName || o.company?.name || 'Inconnue',
+  location: o.formattedPlaces?.[0]?.split(',')[0]?.trim() || o.city || 'Non précisé',
+  contract_type: o.contractTypes?.[0] || o.contractType || 'Non précisé',
+  salary: o.details?.salary ? `${o.details.salary.min || '?'}€ - ${o.details.salary.max || '?'}€` : 'Non précisé',
+  description: o.descriptionPreview || o.description || '',
+  tags: (o.skillsList || []).map(s => s.name).slice(0, 5),
+  source: 'welovedevs'
+})
+
+router.get('/', async (req, res, next) => {
   try {
-    const { location, contract_type, date, page = 1, limit = 20 } = req.query
+    const { location, contract_type, search, date, page = 1, limit = 20 } = req.query
 
     let query = 'SELECT * FROM offers WHERE 1=1'
     const params = []
+
+    if (search) {
+      query += ' AND (title LIKE ? OR company LIKE ? OR description LIKE ?)'
+      params.push(`%${search}%`, `%${search}%`, `%${search}%`)
+    }
 
     if (location) {
       query += ' AND location LIKE ?'
       params.push(`%${location}%`)
     }
 
-    if (contract_type) {
+    if (contract_type && contract_type !== 'Tous types') {
       query += ' AND contract_type = ?'
       params.push(contract_type)
     }
@@ -31,10 +48,24 @@ router.get('/', authMiddleware, async (req, res, next) => {
 
     const [offers] = await pool.query(query, params)
 
-    const [countResult] = await pool.query(
-      'SELECT COUNT(*) as total FROM offers',
-    )
+    const [countResult] = await pool.query('SELECT COUNT(*) as total FROM offers')
     const total = countResult[0].total
+
+    if (total === 0 && process.env.WELOVEDEVS_API_KEY) {
+      try {
+        const wldRes = await fetch('https://epi-api.welovedevs.com/v1', {
+          headers: { 'X-API-KEY': process.env.WELOVEDEVS_API_KEY }
+        })
+        if (wldRes.ok) {
+          const data = await wldRes.json()
+          const rawOffers = data.values || data.jobs || []
+          return res.status(200).json({
+            offers: rawOffers.map(normalizeWldOffer),
+            pagination: { page: 1, limit: rawOffers.length, total: rawOffers.length, totalPages: 1 }
+          })
+        }
+      } catch (_) {}
+    }
 
     return res.status(200).json({
       offers,
@@ -51,7 +82,7 @@ router.get('/', authMiddleware, async (req, res, next) => {
   }
 })
 
-router.get('/:id', authMiddleware, async (req, res, next) => {
+router.get('/:id', async (req, res, next) => {
   try {
     const { id } = req.params
 

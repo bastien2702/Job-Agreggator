@@ -14,29 +14,19 @@ const categories = [
   { label: 'Startup', count: '234 offres', icon: '🚀', grad: 'linear-gradient(135deg, rgba(255,230,100,0.28), rgba(255,200,50,0.18))' },
 ];
  
-const mockOffers = [
-  { id: 1, title: 'Développeur Full Stack Senior', company: 'TechVision', location: 'Paris', contract_type: 'CDI', description: 'Nous recherchons un développeur passionné pour rejoindre notre équipe et travailler sur des projets innovants.', tags: ['React', 'Node.js', 'TypeScript'], salary: '45-55k€/an' },
-  { id: 2, title: 'Designer UI/UX', company: 'Creative Studio', location: 'Lyon', contract_type: 'CDI', description: "Créez des expériences utilisateur exceptionnelles pour nos clients. Maîtrise de Figma et Adobe Suite requise.", tags: ['Figma', 'Adobe XD', 'Prototyping'], salary: '38-45k€/an' },
-  { id: 3, title: 'Chef de Projet Digital', company: 'Digital Agency', location: 'Marseille', contract_type: 'CDI', description: 'Pilotez des projets web ambitieux de A à Z.', tags: ['Agile', 'Scrum', 'Management'], salary: '42-50k€/an' },
-  { id: 4, title: 'Data Scientist', company: 'AI Solutions', location: 'Toulouse', contract_type: 'CDI', description: 'Analysez et exploitez des données complexes pour créer des modèles prédictifs innovants.', tags: ['Python', 'ML', 'SQL'], salary: '50-65k€/an' },
-];
- 
 const Home = () => {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [location, setLocation] = useState('');
   const [type, setType] = useState('Tous types');
-  const [offers, setOffers] = useState(mockOffers);
- 
+  const [offers, setOffers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      axios.get('http://localhost:3000/offres', {
-        headers: { Authorization: `Bearer ${token}` }
-      })
-        .then(res => { if (res.data.offers?.length > 0) setOffers(res.data.offers); })
-        .catch(() => {});
-    }
+    axios.get('http://localhost:3000/offres')
+      .then(res => { setOffers(res.data.offers || []); })
+      .catch(() => { setOffers([]); })
+      .finally(() => setLoading(false));
   }, []);
  
   const handleSearch = () => {
@@ -146,11 +136,17 @@ const Home = () => {
             Voir tout →
           </button>
         </div>
-        <div style={styles.offersGrid}>
-          {offers.map(offer => (
-            <OfferCard key={offer.id} offer={offer} />
-          ))}
-        </div>
+        {loading ? (
+          <p style={{ color: '#4a8aaa', textAlign: 'center', padding: '40px 0' }}>Chargement des offres...</p>
+        ) : offers.length === 0 ? (
+          <p style={{ color: '#4a8aaa', textAlign: 'center', padding: '40px 0' }}>Aucune offre disponible pour le moment.</p>
+        ) : (
+          <div style={styles.offersGrid}>
+            {offers.slice(0, 4).map(offer => (
+              <OfferCard key={offer.id} offer={offer} />
+            ))}
+          </div>
+        )}
       </div>
         <footer >
           
