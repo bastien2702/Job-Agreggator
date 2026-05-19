@@ -1,0 +1,387 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from 'react-leaflet';
+import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import 'leaflet/dist/leaflet.css';
+
+const CITY_COORDS = {
+  'Paris': [48.8566, 2.3522],
+  'Lyon': [45.7640, 4.8357],
+  'Marseille': [43.2965, 5.3698],
+  'Toulouse': [43.6047, 1.4442],
+  'Bordeaux': [44.8378, -0.5792],
+  'Nantes': [47.2184, -1.5536],
+  'Strasbourg': [48.5734, 7.7521],
+  'Lille': [50.6292, 3.0573],
+  'Rennes': [48.1173, -1.6778],
+  'Grenoble': [45.1885, 5.7245],
+  'Montpellier': [43.6108, 3.8767],
+  'Nice': [43.7102, 7.2620],
+  'Toulon': [43.1242, 5.9280],
+  'Angers': [47.4784, -0.5632],
+  'Rouen': [49.4432, 1.0993],
+  'Dijon': [47.3220, 5.0415],
+  'Saint-Étienne': [45.4397, 4.3872],
+  'Caen': [49.1829, -0.3707],
+  'Metz': [49.1193, 6.1757],
+  'Nancy': [48.6921, 6.1844],
+  'Reims': [49.2583, 4.0317],
+  'Orléans': [47.9029, 1.9039],
+  'Tours': [47.3941, 0.6848],
+  'Clermont-Ferrand': [45.7797, 3.0863],
+  'Amiens': [49.8941, 2.2958],
+  'Limoges': [45.8336, 1.2611],
+  'Aix-en-Provence': [43.5297, 5.4474],
+  'Besançon': [47.2378, 6.0241],
+  'Pau': [43.2951, -0.3708],
+  'Brest': [48.3905, -4.4860],
+  'Perpignan': [42.6976, 2.8954],
+  'Mulhouse': [47.7508, 7.3359],
+  'Remote': [46.6034, 1.8883],
+  'Télétravail': [46.6034, 1.8883],
+};
+
+const REGIONS = {
+  'Île-de-France': ['Paris'],
+  'Auvergne-Rhône-Alpes': ['Lyon', 'Grenoble', 'Saint-Étienne', 'Clermont-Ferrand'],
+  'Provence-Alpes-Côte d\'Azur': ['Marseille', 'Nice', 'Toulon', 'Aix-en-Provence'],
+  'Occitanie': ['Toulouse', 'Montpellier', 'Perpignan', 'Pau'],
+  'Nouvelle-Aquitaine': ['Bordeaux', 'Limoges'],
+  'Pays de la Loire': ['Nantes', 'Angers'],
+  'Grand Est': ['Strasbourg', 'Metz', 'Nancy', 'Reims', 'Mulhouse'],
+  'Hauts-de-France': ['Lille', 'Amiens'],
+  'Bretagne': ['Rennes', 'Brest'],
+  'Normandie': ['Rouen', 'Caen'],
+  'Bourgogne-Franche-Comté': ['Dijon', 'Besançon'],
+  'Centre-Val de Loire': ['Orléans', 'Tours'],
+  'Remote / Télétravail': ['Remote', 'Télétravail'],
+};
+
+const REGION_COLORS = [
+  '#00AADD', '#00CC88', '#FF6B6B', '#FFB347', '#9B59B6',
+  '#3498DB', '#E74C3C', '#2ECC71', '#F39C12', '#1ABC9C',
+  '#E67E22', '#8E44AD', '#27AE60',
+];
+
+function FitBounds({ bounds }) {
+  const map = useMap();
+  useEffect(() => {
+    if (bounds && bounds.length > 0) {
+      map.fitBounds(bounds, { padding: [40, 40] });
+    }
+  }, [bounds, map]);
+  return null;
+}
+
+const MapView = () => {
+  const navigate = useNavigate();
+  const [offers, setOffers] = useState([]);
+  const [selectedRegion, setSelectedRegion] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    axios.get('http://localhost:3000/offres?limit=200')
+      .then(res => setOffers(res.data.offers || []))
+      .catch(() => setOffers([]))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const getCity = (offer) => {
+    const loc = (offer.location || '').trim();
+    return Object.keys(CITY_COORDS).find(c => loc.toLowerCase().includes(c.toLowerCase())) || null;
+  };
+
+  const offersByCity = {};
+  for (const offer of offers) {
+    const city = getCity(offer);
+    if (city) {
+      offersByCity[city] = (offersByCity[city] || []);
+      offersByCity[city].push(offer);
+    }
+  }
+
+  const activeCities = selectedRegion ? (REGIONS[selectedRegion] || []) : Object.keys(offersByCity);
+
+  const filteredOffers = selectedRegion
+    ? offers.filter(o => activeCities.some(c => (o.location || '').toLowerCase().includes(c.toLowerCase())))
+    : offers;
+
+  const markerBounds = activeCities
+    .filter(c => CITY_COORDS[c] && offersByCity[c])
+    .map(c => CITY_COORDS[c]);
+
+  return (
+    <div style={styles.page}>
+      <div style={styles.bg} />
+      <div style={styles.bgLayer} />
+
+      <div style={styles.layout}>
+        {/* Sidebar */}
+        <div style={styles.sidebar}>
+          <div style={styles.sidebarHeader}>
+            <h2 style={styles.sidebarTitle}>🗺️ Carte des offres</h2>
+            <p style={styles.sidebarSub}>
+              {loading ? 'Chargement...' : `${filteredOffers.length} offre${filteredOffers.length > 1 ? 's' : ''} ${selectedRegion ? `en ${selectedRegion}` : 'partout en France'}`}
+            </p>
+          </div>
+
+          <div style={styles.regionList}>
+            <button
+              style={{ ...styles.regionBtn, ...(selectedRegion === null ? styles.regionBtnActive : {}) }}
+              onClick={() => setSelectedRegion(null)}
+            >
+              🇫🇷 Toute la France
+            </button>
+            {Object.keys(REGIONS).map((region, i) => {
+              const cities = REGIONS[region];
+              const count = offers.filter(o => cities.some(c => (o.location || '').toLowerCase().includes(c.toLowerCase()))).length;
+              return (
+                <button
+                  key={region}
+                  style={{
+                    ...styles.regionBtn,
+                    ...(selectedRegion === region ? { ...styles.regionBtnActive, borderColor: REGION_COLORS[i % REGION_COLORS.length] } : {}),
+                  }}
+                  onClick={() => setSelectedRegion(region === selectedRegion ? null : region)}
+                >
+                  <span style={{ ...styles.regionDot, background: REGION_COLORS[i % REGION_COLORS.length] }} />
+                  {region}
+                  {count > 0 && <span style={styles.regionCount}>{count}</span>}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Offer list */}
+          <div style={styles.offerList}>
+            {filteredOffers.slice(0, 30).map(o => (
+              <div
+                key={o.id}
+                style={styles.offerItem}
+                onClick={() => navigate(`/offres/${o.id}`)}
+              >
+                <div style={styles.offerTitle}>{o.title}</div>
+                <div style={styles.offerMeta}>{o.company} • {o.location}</div>
+                <span style={styles.offerBadge}>{o.contract_type}</span>
+              </div>
+            ))}
+            {filteredOffers.length > 30 && (
+              <p style={{ textAlign: 'center', color: '#5a9ab5', fontSize: 12, padding: '8px 0' }}>
+                +{filteredOffers.length - 30} offres — <span style={{ cursor: 'pointer', textDecoration: 'underline' }} onClick={() => navigate('/offres')}>voir tout</span>
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Map */}
+        <div style={styles.mapWrapper}>
+          <MapContainer
+            center={[46.6034, 1.8883]}
+            zoom={6}
+            style={{ width: '100%', height: '100%', borderRadius: '0 24px 24px 0' }}
+            zoomControl={true}
+          >
+            <TileLayer
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            />
+
+            {markerBounds.length > 0 && <FitBounds bounds={markerBounds} />}
+
+            {Object.entries(offersByCity).map(([city, cityOffers], i) => {
+              const coords = CITY_COORDS[city];
+              if (!coords) return null;
+              const isActive = !selectedRegion || activeCities.includes(city);
+              const regionIdx = Object.keys(REGIONS).findIndex(r => REGIONS[r].includes(city));
+              const color = regionIdx >= 0 ? REGION_COLORS[regionIdx % REGION_COLORS.length] : '#00AADD';
+
+              return (
+                <CircleMarker
+                  key={city}
+                  center={coords}
+                  radius={Math.min(8 + cityOffers.length * 2, 28)}
+                  fillColor={isActive ? color : '#ccc'}
+                  color={isActive ? color : '#aaa'}
+                  fillOpacity={isActive ? 0.85 : 0.3}
+                  weight={2}
+                >
+                  <Popup>
+                    <div style={{ minWidth: 180 }}>
+                      <strong style={{ fontSize: 14 }}>{city}</strong>
+                      <p style={{ color: '#5a9ab5', margin: '4px 0 8px', fontSize: 12 }}>{cityOffers.length} offre{cityOffers.length > 1 ? 's' : ''}</p>
+                      {cityOffers.slice(0, 4).map(o => (
+                        <div
+                          key={o.id}
+                          style={{ cursor: 'pointer', padding: '4px 0', borderTop: '1px solid #eee', fontSize: 12 }}
+                          onClick={() => navigate(`/offres/${o.id}`)}
+                        >
+                          <strong>{o.title}</strong>
+                          <br /><span style={{ color: '#888' }}>{o.company}</span>
+                        </div>
+                      ))}
+                      {cityOffers.length > 4 && (
+                        <div
+                          style={{ cursor: 'pointer', color: '#00AADD', fontSize: 11, marginTop: 4 }}
+                          onClick={() => navigate(`/offres?location=${city}`)}
+                        >
+                          +{cityOffers.length - 4} autres offres →
+                        </div>
+                      )}
+                    </div>
+                  </Popup>
+                </CircleMarker>
+              );
+            })}
+          </MapContainer>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const styles = {
+  page: {
+    height: 'calc(100vh - 70px)',
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  bg: {
+    position: 'absolute',
+    inset: 0,
+    background: 'linear-gradient(135deg, #a8edea 0%, #c2e9fb 100%)',
+    zIndex: -2,
+  },
+  bgLayer: {
+    position: 'absolute',
+    inset: 0,
+    background: 'radial-gradient(ellipse 120% 80% at 20% 10%, rgba(255,255,255,0.5) 0%, transparent 60%)',
+    zIndex: -1,
+  },
+  layout: {
+    display: 'flex',
+    height: '100%',
+    padding: 16,
+    boxSizing: 'border-box',
+    gap: 12,
+  },
+  sidebar: {
+    width: 320,
+    flexShrink: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    background: 'linear-gradient(160deg, rgba(255,255,255,0.82), rgba(220,248,255,0.7))',
+    backdropFilter: 'blur(20px)',
+    WebkitBackdropFilter: 'blur(20px)',
+    border: '1px solid rgba(255,255,255,0.9)',
+    borderRadius: 24,
+    boxShadow: '0 8px 32px rgba(0,150,220,0.12)',
+    overflow: 'hidden',
+  },
+  sidebarHeader: {
+    padding: '18px 18px 12px',
+    borderBottom: '1px solid rgba(255,255,255,0.6)',
+    flexShrink: 0,
+  },
+  sidebarTitle: {
+    fontSize: 16,
+    fontWeight: 800,
+    color: '#0d3a52',
+    margin: 0,
+    fontFamily: 'Varela Round, sans-serif',
+  },
+  sidebarSub: {
+    fontSize: 12,
+    color: '#5a9ab5',
+    margin: '4px 0 0',
+    fontWeight: 600,
+  },
+  regionList: {
+    padding: '10px 12px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 4,
+    flexShrink: 0,
+    maxHeight: 280,
+    overflowY: 'auto',
+  },
+  regionBtn: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 8,
+    background: 'rgba(255,255,255,0.5)',
+    border: '1px solid rgba(255,255,255,0.7)',
+    borderRadius: 10,
+    padding: '7px 12px',
+    fontSize: 12,
+    fontWeight: 600,
+    color: '#1a3a4a',
+    cursor: 'pointer',
+    textAlign: 'left',
+    transition: 'all 0.15s',
+  },
+  regionBtnActive: {
+    background: 'rgba(0,170,220,0.12)',
+    border: '1px solid #00AADD',
+    color: '#006a9a',
+  },
+  regionDot: {
+    width: 8,
+    height: 8,
+    borderRadius: '50%',
+    flexShrink: 0,
+  },
+  regionCount: {
+    marginLeft: 'auto',
+    background: 'rgba(0,150,220,0.12)',
+    color: '#0099CC',
+    borderRadius: 999,
+    padding: '1px 7px',
+    fontSize: 11,
+    fontWeight: 700,
+  },
+  offerList: {
+    flex: 1,
+    overflowY: 'auto',
+    padding: '8px 12px 12px',
+    borderTop: '1px solid rgba(255,255,255,0.6)',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 6,
+  },
+  offerItem: {
+    background: 'rgba(255,255,255,0.65)',
+    border: '1px solid rgba(255,255,255,0.8)',
+    borderRadius: 12,
+    padding: '10px 12px',
+    cursor: 'pointer',
+    transition: 'transform 0.15s',
+  },
+  offerTitle: {
+    fontSize: 12,
+    fontWeight: 800,
+    color: '#0d3a52',
+    marginBottom: 2,
+  },
+  offerMeta: {
+    fontSize: 11,
+    color: '#5a9ab5',
+    marginBottom: 4,
+  },
+  offerBadge: {
+    background: '#E8FBF5',
+    color: '#00C896',
+    padding: '2px 8px',
+    borderRadius: 999,
+    fontSize: 10,
+    fontWeight: 700,
+  },
+  mapWrapper: {
+    flex: 1,
+    borderRadius: 24,
+    overflow: 'hidden',
+    boxShadow: '0 8px 32px rgba(0,150,220,0.15)',
+    border: '1px solid rgba(255,255,255,0.9)',
+  },
+};
+
+export default MapView;
