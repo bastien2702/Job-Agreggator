@@ -263,6 +263,8 @@ const styles = {
     padding: 16,
     boxSizing: 'border-box',
     gap: 12,
+    alignItems: 'stretch',
+    minHeight: 0,
   },
   sidebar: {
     width: 320,
@@ -377,6 +379,9 @@ const styles = {
   },
   mapWrapper: {
     flex: 1,
+    minWidth: 0,
+    minHeight: 0,
+    height: '100%',
     borderRadius: 24,
     overflow: 'hidden',
     boxShadow: '0 8px 32px rgba(0,150,220,0.15)',
