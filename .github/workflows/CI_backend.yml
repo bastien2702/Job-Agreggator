@@ -21,11 +21,8 @@ jobs:
           fetch-depth: 0
 
       - name: Scanner les fuites de secrets (TruffleHog)
-        uses: trufflesecurity/trufflehog-action@main
-        with:
-          base: ${{ github.event.repository.default_branch }}
-          head: HEAD
-          extra_args: --debug --only-verified
+        run: |
+          docker run --rm -v "$(pwd):/pwd" trufflesecurity/trufflehog:latest github --repo="${{ github.event.repository.html_url }}" --branch="${{ github.ref_name }}" --only-verified
 
       - name: Configurer Node.js
         uses: actions/setup-node@v4
