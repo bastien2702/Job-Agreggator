@@ -12,6 +12,7 @@ import OfferDetail from './pages/OfferDetail';
 import Dashboard from './pages/Dashboard';
 import Admin from './pages/Admin';
 import Quiz from './pages/Quiz'
+import Chat from './pages/Chat'
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
@@ -72,6 +73,7 @@ function AppInner() {
         <Route path="/dashboard" element={user ? <Dashboard user={user} /> : <Navigate to="/login" />} />
         <Route path="/admin" element={user?.role === 'admin' ? <Admin /> : <Navigate to="/" />} />
         <Route path="/quiz" element={<Quiz onLogin={handleLogin} />} />
+        <Route path="/chat" element={<Chat />} />
       </Routes>
     </>
   );

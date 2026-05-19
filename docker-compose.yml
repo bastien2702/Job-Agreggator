@@ -18,6 +18,16 @@ services:
     depends_on:
       - backend
 
+  data_ia:
+    build: ./data_ia
+    ports:
+      - "8001:8000"
+    env_file:
+      - ./data_ia/.env
+    depends_on:
+      - database
+    restart: on-failure
+
   database:
     image: mysql:8
     environment:

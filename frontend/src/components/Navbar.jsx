@@ -14,6 +14,7 @@ const Navbar = ({ user, onLogout }) => {
 
         <div style={styles.links}>
           <Link to="/offres" style={styles.link}>Explorer</Link>
+          <Link to="/chat" style={styles.chatBtn}>💬 JobBot</Link>
           {user ? (
             <>
               <Link to="/dashboard" style={styles.link}>Tableau de bord</Link>
@@ -60,6 +61,7 @@ const styles = {
   logoIcon: { fontSize: '24px' },
   links: { display: 'flex', alignItems: 'center', gap: '25px' },
   link: { fontSize: '14px', fontWeight: 600, color: '#5a9ab5' },
+  chatBtn: { background: 'linear-gradient(135deg, #00AADD, #00CC88)', color: 'white', padding: '7px 16px', borderRadius: '50px', fontSize: '13px', fontWeight: 700, boxShadow: '0 2px 10px rgba(0,170,200,0.25)' },
   userSection: { display: 'flex', alignItems: 'center', gap: '15px', marginLeft: '10px', paddingLeft: '15px', borderLeft: '1px solid #ddd' },
   userName: { fontSize: '13px', fontWeight: 700, color: '#1a3a4a' },
   logoutBtn: { background: 'none', color: '#ff4d4d', fontSize: '13px', fontWeight: 700 },
