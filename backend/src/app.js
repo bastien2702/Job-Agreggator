@@ -1,3 +1,10 @@
+// backend/index.js
+
+// ERREUR VOLONTAIRE : Cette variable n'existe pas, Node va crash direct
+console.log(variableQuiNExistePasAilleurs); 
+
+// Le reste de ton code...
+const express = require('express');
 require('dotenv').config()
 const express = require('express')
 const app = express()
