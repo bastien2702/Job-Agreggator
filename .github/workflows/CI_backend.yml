@@ -22,8 +22,8 @@ jobs:
 
       - name: Scanner les fuites de secrets (TruffleHog)
         run: |
-          docker run --rm -v "$(pwd):/pwd" trufflesecurity/trufflehog:latest github --repo="${{ github.event.repository.html_url }}" --branch="${{ github.ref_name }}" --only-verified
-
+          docker run --rm -v "$(pwd):/pwd" trufflesecurity/trufflehog:latest filesystem /pwd --only-verified
+          
       - name: Configurer Node.js
         uses: actions/setup-node@v4
         with:
