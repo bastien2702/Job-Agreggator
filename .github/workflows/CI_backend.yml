@@ -21,7 +21,7 @@ jobs:
           fetch-depth: 0
 
       - name: Scanner les fuites de secrets (TruffleHog)
-        uses: trufflesecurity/trufflehog-oss-action@main
+        uses: trufflesecurity/trufflehog-action@main
         with:
           base: ${{ github.event.repository.default_branch }}
           head: HEAD
