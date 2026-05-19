@@ -179,3 +179,7 @@ JobAero.
 Aero c'est aussi l'idée que trouver un emploi ne devrait pas être lourd, compliqué ou oppressant — au contraire, cela devrait être aérien, naturel, presque évident.
 
 Ensemble, Job + Aero forment un nom qui résume parfaitement la philosophie de la plateforme : une recherche d'emploi légère, sereine et moderne. Comme une respiration. Comme si les opportunités professionnelles flottaient dans l'air, à portée de main, dans une atmosphère douce et lumineuse fidèle à l'esprit du Frutiger Aero.
+
+### 3. Mascotte Interactive "Fruti"
+* **Concept Visuel :** Inspiré de l'esthétique *Frutiger Aero* (populaire entre 2004 et 2013), incarnant un futurisme optimiste. Utilisation de textures brillantes, d'effets de verre poli (*Glassmorphism*), de dégradés translucides et de formes organiques (bulles, nature, eau).
+* **Intégration UX :** Fruti prend la forme d'un bouton flottant (FAB) persistant en bas à droite de l'écran avec une légère animation de lévitation. Un clic sur Fruti déclenche une transition fluide pour ouvrir le Chatbot.

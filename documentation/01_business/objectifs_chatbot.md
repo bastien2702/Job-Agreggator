@@ -84,3 +84,20 @@ Fruti possède une personnalité douce, encourageante et accessible. Il ne se co
 ## 5. Contraintes techniques
 
 Conformément aux règles du projet, l'intelligence et la logique de Fruti sont entièrement développées par l'équipe. Le chatbot repose sur un système de détection de mots clés et de dialogue guidé, couplé à des appels à l'API WeLoveDevs pour récupérer les offres en temps réel. Aucune API d'IA prête à l'emploi (ChatGPT, Claude, Gemini) n'est utilisée — la logique de traitement est entièrement maîtrisée et adaptée par l'équipe de développement.
+
+## Nouvelles Fonctionnalités Produit
+
+### 1. Carte Interactive des Offres
+* **Rationale :** La recherche traditionnelle par liste manque de contexte géographique. Cette carte transforme l'expérience utilisateur en remplaçant la recherche textuelle par une exploration spatiale, permettant d'évaluer instinctivement les temps de trajet et l'attractivité des secteurs.
+* **Fonctionnalités UX :**
+    * **Clustering Dynamique :** Les offres sont regroupées dans des bulles numériques globales qui s'affinent en marqueurs individuels lors du zoom.
+    * **Fiches Aperçu (Pop-ups) :** Un clic sur un marqueur ouvre une mini-carte affichant le titre du poste, l'entreprise, le contrat, et un bouton d'action vers l'offre complète.
+    * **Filtres Spatiaux :** Possibilité de filtrer les offres par rayon kilométrique autour de la position de l'utilisateur.
+
+### 2. Chatbot Assistant (Style WhatsApp)
+* **Rationale :** Réduit la friction cognitive des formulaires classiques grâce à une interface conversationnelle familière (style WhatsApp) qui agit comme un copilote de carrière IA.
+* **Parcours Utilisateur :**
+    * **Interface Familière :** Design reprenant les codes de WhatsApp (bulles vertes/grises, indicateur d'écriture, avatar de la mascotte).
+    * **Analyse de CV :** L'utilisateur glisse-dépose son CV en PDF. Le bot extrait les données et identifie instantanément les compétences manquantes ainsi que les axes d'amélioration.
+    * **Recherche Contextuelle :** L'utilisateur exprime son besoin en langage naturel (*"Je cherche une alternance React sur Marseille"*), et le bot renvoie les offres correspondantes sous forme de cartes riches dans le chat.
+
