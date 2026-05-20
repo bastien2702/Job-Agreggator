@@ -39,11 +39,8 @@ def _get_offers_from_db() -> list[dict]:
     conn.close()
 
     for row in rows:
-        skills_raw = row.get("skills") or row.get("description") or ""
-        if isinstance(skills_raw, str) and "," in skills_raw:
-            row["skills"] = [s.strip() for s in skills_raw.split(",")]
-        elif isinstance(skills_raw, str):
-            row["skills"] = extract_skills(skills_raw) if skills_raw else []
+        desc = row.get("description") or ""
+        row["skills"] = extract_skills(desc) if desc else []
 
     return rows
 
