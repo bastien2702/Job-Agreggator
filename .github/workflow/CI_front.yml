@@ -4,7 +4,7 @@ name: Audit Global
 
 on:
   push:
-    branches: [ "main", "develop", "CI-backend" ]
+    branches: [ "main", "develop", "CI-backend", CI/worflow ]
   pull_request:
     branches: [ "main", "develop", "CI-backend" ]
 
