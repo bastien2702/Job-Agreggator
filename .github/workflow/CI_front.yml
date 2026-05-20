@@ -1,0 +1,62 @@
+name: Audit de Securisation Global (Back + Front)
+
+on:
+  push:
+    branches: [ "main", "develop", "CI-backend" ]
+  pull_request:
+    branches: [ "main", "develop", "CI-backend" ]
+
+jobs:
+  # ----------------------------------------------------
+  # JOB 1 : VERIFICATION DU BACKEND
+  # ----------------------------------------------------
+  security-backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend # Cible le dossier backend
+
+    steps:
+      - name: Recuperer le code source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scanner les fuites de secrets (TruffleHog)
+        run: |
+          docker run --rm -v "$(pwd):/pwd" trufflesecurity/trufflehog:latest filesystem /pwd --only-verified
+
+      - name: Configurer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Installer les dependances Backend
+        run: npm install
+
+      - name: Scanner les vulnerabilites Backend (npm audit)
+        run: npm audit --audit-level=high
+
+  # ----------------------------------------------------
+  # JOB 2 : VERIFICATION DU FRONTEND
+  # ----------------------------------------------------
+  security-frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend # Cible le dossier frontend
+
+    steps:
+      - name: Recuperer le code source
+        uses: actions/checkout@v4
+
+      - name: Configurer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Installer les dependances Frontend
+        run: npm install
+
+      - name: Scanner les vulnerabilites Frontend (npm audit)
+        run: npm audit --audit-level=high
