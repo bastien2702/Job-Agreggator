@@ -4,7 +4,7 @@ on:
   push:
     branches: [ "main", "develop", "CI-backend" ]
   pull_request:
-    branches: [ "main", "develop", "CI-backend" ]
+    branches: [ "main", "develop", "CI-backend",  ]
 
 jobs:
   security-check:
