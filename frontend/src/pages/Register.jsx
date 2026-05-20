@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSignUp } from '@clerk/clerk-react';
-import axios from 'axios';
 
 const Register = ({ onLogin }) => {
   const navigate = useNavigate();
@@ -24,6 +23,7 @@ const Register = ({ onLogin }) => {
   };
 
   const handleFormSubmit = async () => {
+    if (!signUp) return;
     setError('');
     if (form.password !== form.confirm) {
       setError('Les mots de passe ne correspondent pas');
@@ -39,19 +39,17 @@ const Register = ({ onLogin }) => {
     }
     setLoading(true);
     try {
-      await axios.post('http://localhost:3000/auth/register', {
-        email: form.email,
+      const result = await signUp.create({
+        emailAddress: form.email,
         password: form.password,
       });
-      const res = await axios.post('http://localhost:3000/auth/login', {
-        email: form.email,
-        password: form.password,
-      });
-      localStorage.setItem('token', res.data.token);
-      onLogin(res.data.user);
-      navigate('/quiz'); // ← Redirige vers le quiz après inscription email
+      if (result.status === 'complete') {
+        navigate('/quiz');
+      } else {
+        setError('Vérifiez votre email pour confirmer votre inscription.');
+      }
     } catch (err) {
-      setError(err.response?.data?.error || "Erreur lors de l'inscription");
+      setError(err.errors?.[0]?.longMessage || err.errors?.[0]?.message || "Erreur lors de l'inscription");
     } finally {
       setLoading(false);
     }

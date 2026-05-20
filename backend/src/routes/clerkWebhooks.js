@@ -64,21 +64,21 @@ router.post('/', async (req, res, next) => {
       }
 
       try {
+        const clerkId = data.id;
+
         // 🔍 Éviter les doublons (au cas où l'utilisateur clique plusieurs fois)
-        const [existing] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
+        const [existing] = await pool.query('SELECT id FROM users WHERE clerk_id = ? OR email = ?', [clerkId, email]);
         if (existing.length > 0) {
           console.log(`⚠️ L'utilisateur ${email} existe déjà dans MySQL. Synchronisation ignorée.`);
           return res.status(200).json({ success: true, message: "Déjà existant" });
         }
 
-        // 🔥 INSERSION RÉELLE AVEC TON POOL MYSQL
-        // Comme Google/Apple/Microsoft ne donnent pas de mot de passe, on écrit 'OAUTH_EXTERNAL_ACCOUNT'
         await pool.query(
-          'INSERT INTO users (email, password, role) VALUES (?, ?, ?)',
-          [email, 'OAUTH_EXTERNAL_ACCOUNT', 'user']
+          'INSERT INTO users (clerk_id, email, role) VALUES (?, ?, ?)',
+          [clerkId, email, 'user']
         );
-        
-        console.log(`✅ Utilisateur social ${email} inséré AVEC SUCCÈS dans MySQL !`);
+
+        console.log(`✅ Utilisateur ${email} (clerk_id: ${clerkId}) inséré AVEC SUCCÈS dans MySQL !`);
       } catch (dbError) {
         console.error("❌ Erreur fatale lors de l'insertion MySQL :", dbError.message);
         return res.status(500).json({ error: "Erreur d'insertion en base de données." });

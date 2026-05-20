@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSignIn } from '@clerk/clerk-react';
-import axios from 'axios';
 
 const Login = ({ onLogin }) => {
   const navigate = useNavigate();
@@ -53,15 +52,19 @@ const Login = ({ onLogin }) => {
   };
 
   const handleSubmit = async () => {
+    if (!isLoaded || !signIn) return;
     setError('');
     setLoading(true);
     try {
-      const res = await axios.post('http://localhost:3000/auth/login', form);
-      localStorage.setItem('token', res.data.token);
-      onLogin(res.data.user);
-      navigate('/');
+      const result = await signIn.create({
+        identifier: form.email,
+        password: form.password,
+      });
+      if (result.status === 'complete') {
+        navigate('/');
+      }
     } catch (err) {
-      setError(err.response?.data?.error || 'Erreur de connexion');
+      setError(err.errors?.[0]?.longMessage || err.errors?.[0]?.message || 'Identifiants incorrects');
     } finally {
       setLoading(false);
     }

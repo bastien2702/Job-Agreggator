@@ -15,7 +15,6 @@ app.use('/webhooks/clerk', express.raw({ type: 'application/json' }), require('.
 app.use(express.json())
 app.use(globalLimiter)
 
-app.use('/auth', require('./routes/auth'))
 app.use('/offres', require('./routes/offres'))
 app.use('/admin', require('./routes/admin'))
 app.use('/ingestion', require('./routes/importer'))
