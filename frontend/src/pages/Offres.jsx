@@ -1,42 +1,236 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import OfferCard from '../components/OfferCard';
 import axios from 'axios';
 
+const CONTRACT_TYPES = ['Tous types', 'CDI', 'CDD', 'Stage', 'Alternance', 'Freelance'];
+
 const Offres = () => {
+  const { search: queryString } = useLocation();
+  const navigate = useNavigate();
+
+  const getParams = () => new URLSearchParams(queryString);
+
+  const [searchVal, setSearchVal] = useState(getParams().get('search') || '');
+  const [locationVal, setLocationVal] = useState(getParams().get('location') || '');
+  const [contractType, setContractType] = useState(getParams().get('contract_type') || 'Tous types');
   const [offers, setOffers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const { search } = useLocation();
+  const [total, setTotal] = useState(0);
 
   useEffect(() => {
-    const fetchFilteredOffers = async () => {
-      setLoading(true);
-      try {
-        const res = await axios.get(`http://localhost:3000/offres${search}`);
+    const p = getParams();
+    setSearchVal(p.get('search') || '');
+    setLocationVal(p.get('location') || '');
+    setContractType(p.get('contract_type') || 'Tous types');
+  }, [queryString]);
+
+  useEffect(() => {
+    setLoading(true);
+    axios.get(`http://localhost:3000/offres${queryString}`)
+      .then(res => {
         setOffers(res.data.offers || []);
-      } catch {
-        setOffers([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchFilteredOffers();
-  }, [search]);
+        setTotal(res.data.pagination?.total || 0);
+      })
+      .catch(() => setOffers([]))
+      .finally(() => setLoading(false));
+  }, [queryString]);
+
+  const handleFilter = () => {
+    const p = new URLSearchParams();
+    if (searchVal) p.set('search', searchVal);
+    if (locationVal) p.set('location', locationVal);
+    if (contractType !== 'Tous types') p.set('contract_type', contractType);
+    navigate(`/offres?${p.toString()}`);
+  };
+
+  const handleReset = () => {
+    setSearchVal('');
+    setLocationVal('');
+    setContractType('Tous types');
+    navigate('/offres');
+  };
+
+  const activeSearch = getParams().get('search');
+  const activeContract = getParams().get('contract_type');
+
+  const pageTitle = activeSearch
+    ? `Résultats pour "${activeSearch}"`
+    : activeContract
+    ? `Offres — ${activeContract}`
+    : 'Toutes les offres';
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '40px auto', padding: '0 24px' }}>
-      <h1 style={{ marginBottom: '24px', color: '#1a3a4a' }}>Toutes les offres</h1>
+    <div style={styles.page}>
+      {/* Filtre */}
+      <div style={styles.filterBar}>
+        <input
+          style={styles.input}
+          placeholder="🔍 Poste, mots-clés..."
+          value={searchVal}
+          onChange={e => setSearchVal(e.target.value)}
+          onKeyDown={e => e.key === 'Enter' && handleFilter()}
+        />
+        <input
+          style={styles.input}
+          placeholder="📍 Ville, région..."
+          value={locationVal}
+          onChange={e => setLocationVal(e.target.value)}
+          onKeyDown={e => e.key === 'Enter' && handleFilter()}
+        />
+        <select
+          style={styles.select}
+          value={contractType}
+          onChange={e => setContractType(e.target.value)}
+        >
+          {CONTRACT_TYPES.map(t => <option key={t}>{t}</option>)}
+        </select>
+        <button style={styles.btnPrimary} onClick={handleFilter}>Filtrer</button>
+        {(activeSearch || activeContract) && (
+          <button style={styles.btnReset} onClick={handleReset}>✕ Réinitialiser</button>
+        )}
+      </div>
+
+      {/* Titre + compteur */}
+      <div style={styles.header}>
+        <h1 style={styles.title}>{pageTitle}</h1>
+        {!loading && <span style={styles.count}>{total} offre{total > 1 ? 's' : ''}</span>}
+      </div>
+
+      {/* Tags filtres actifs */}
+      {(activeSearch || activeContract) && (
+        <div style={styles.activeTags}>
+          {activeSearch && <span style={styles.tag}>🔍 {activeSearch}</span>}
+          {activeContract && <span style={styles.tag}>💼 {activeContract}</span>}
+        </div>
+      )}
+
+      {/* Offres */}
       {loading ? (
-        <p style={{ color: '#4a8aaa', textAlign: 'center', padding: '40px 0' }}>Chargement des offres...</p>
+        <p style={styles.msg}>Chargement des offres...</p>
       ) : offers.length === 0 ? (
-        <p style={{ color: '#4a8aaa', textAlign: 'center', padding: '40px 0' }}>Aucune offre trouvée.</p>
+        <p style={styles.msg}>Aucune offre trouvée. Essaie d'autres filtres.</p>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
+        <div style={styles.grid}>
           {offers.map(o => <OfferCard key={o.id} offer={o} />)}
         </div>
       )}
     </div>
   );
+};
+
+const styles = {
+  page: {
+    maxWidth: 1200,
+    margin: '40px auto',
+    padding: '0 24px 60px',
+  },
+  filterBar: {
+    display: 'flex',
+    gap: 10,
+    marginBottom: 28,
+    background: 'rgba(255,255,255,0.75)',
+    backdropFilter: 'blur(16px)',
+    WebkitBackdropFilter: 'blur(16px)',
+    border: '1px solid rgba(255,255,255,0.9)',
+    borderRadius: 18,
+    padding: '14px 18px',
+    boxShadow: '0 4px 20px rgba(0,150,220,0.08)',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+  },
+  input: {
+    flex: 1,
+    minWidth: 150,
+    border: '1px solid rgba(180,220,240,0.5)',
+    borderRadius: 10,
+    padding: '10px 14px',
+    fontSize: 14,
+    color: '#1a3a4a',
+    background: 'rgba(255,255,255,0.7)',
+    outline: 'none',
+    fontFamily: 'Nunito, sans-serif',
+    fontWeight: 600,
+  },
+  select: {
+    border: '1px solid rgba(180,220,240,0.5)',
+    borderRadius: 10,
+    padding: '10px 14px',
+    fontSize: 14,
+    color: '#1a3a4a',
+    background: 'rgba(255,255,255,0.7)',
+    outline: 'none',
+    cursor: 'pointer',
+    fontFamily: 'Nunito, sans-serif',
+    fontWeight: 600,
+  },
+  btnPrimary: {
+    background: 'linear-gradient(135deg, #00AADD, #00CC88)',
+    border: 'none',
+    borderRadius: 10,
+    padding: '10px 24px',
+    fontSize: 14,
+    fontWeight: 800,
+    color: 'white',
+    cursor: 'pointer',
+    fontFamily: 'Nunito, sans-serif',
+    whiteSpace: 'nowrap',
+  },
+  btnReset: {
+    background: 'rgba(255,100,100,0.1)',
+    border: '1px solid rgba(255,100,100,0.3)',
+    borderRadius: 10,
+    padding: '10px 16px',
+    fontSize: 13,
+    fontWeight: 700,
+    color: '#cc4444',
+    cursor: 'pointer',
+    fontFamily: 'Nunito, sans-serif',
+    whiteSpace: 'nowrap',
+  },
+  header: {
+    display: 'flex',
+    alignItems: 'baseline',
+    gap: 14,
+    marginBottom: 8,
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: 900,
+    color: '#1a3a4a',
+    fontFamily: 'Varela Round, sans-serif',
+  },
+  count: {
+    fontSize: 14,
+    color: '#5a9ab5',
+    fontWeight: 600,
+  },
+  activeTags: {
+    display: 'flex',
+    gap: 8,
+    marginBottom: 20,
+    flexWrap: 'wrap',
+  },
+  tag: {
+    background: 'rgba(0,170,220,0.12)',
+    border: '1px solid rgba(0,170,220,0.25)',
+    borderRadius: 999,
+    padding: '4px 14px',
+    fontSize: 13,
+    fontWeight: 700,
+    color: '#0088bb',
+  },
+  grid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+    gap: 20,
+  },
+  msg: {
+    color: '#4a8aaa',
+    textAlign: 'center',
+    padding: '60px 0',
+    fontSize: 16,
+  },
 };
 
 export default Offres;

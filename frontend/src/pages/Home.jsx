@@ -6,12 +6,12 @@ import MyButton from './MyButton';
 import aero from '../images/aero.png'
 
 const categories = [
-  { label: 'Développement', count: '1 234 offres', icon: '💻', grad: 'linear-gradient(135deg, rgba(100,220,255,0.28), rgba(50,180,255,0.18))' },
-  { label: 'Design', count: '567 offres', icon: '🎨', grad: 'linear-gradient(135deg, rgba(200,150,255,0.28), rgba(150,100,255,0.18))' },
-  { label: 'Marketing', count: '392 offres', icon: '📈', grad: 'linear-gradient(135deg, rgba(255,200,100,0.28), rgba(255,150,50,0.18))' },
-  { label: 'Santé', count: '443 offres', icon: '❤️', grad: 'linear-gradient(135deg, rgba(255,150,150,0.28), rgba(255,100,100,0.18))' },
-  { label: 'IT Support', count: '678 offres', icon: '🖥️', grad: 'linear-gradient(135deg, rgba(100,255,180,0.28), rgba(50,220,150,0.18))' },
-  { label: 'Startup', count: '234 offres', icon: '🚀', grad: 'linear-gradient(135deg, rgba(255,230,100,0.28), rgba(255,200,50,0.18))' },
+  { label: 'Développement', search: 'développeur', icon: '💻', grad: 'linear-gradient(135deg, rgba(100,220,255,0.28), rgba(50,180,255,0.18))' },
+  { label: 'Design', search: 'design', icon: '🎨', grad: 'linear-gradient(135deg, rgba(200,150,255,0.28), rgba(150,100,255,0.18))' },
+  { label: 'Marketing', search: 'marketing', icon: '📈', grad: 'linear-gradient(135deg, rgba(255,200,100,0.28), rgba(255,150,50,0.18))' },
+  { label: 'Alternance', search: '', contract_type: 'Alternance', icon: '🎓', grad: 'linear-gradient(135deg, rgba(255,150,150,0.28), rgba(255,100,100,0.18))' },
+  { label: 'IT Support', search: 'support', icon: '🖥️', grad: 'linear-gradient(135deg, rgba(100,255,180,0.28), rgba(50,220,150,0.18))' },
+  { label: 'Stage', search: '', contract_type: 'Stage', icon: '🚀', grad: 'linear-gradient(135deg, rgba(255,230,100,0.28), rgba(255,200,50,0.18))' },
 ];
  
 const Home = () => {
@@ -30,7 +30,11 @@ const Home = () => {
   }, []);
  
   const handleSearch = () => {
-    navigate(`/offres?search=${search}&location=${location}&type=${type}`);
+    const p = new URLSearchParams();
+    if (search) p.set('search', search);
+    if (location) p.set('location', location);
+    if (type !== 'Tous types') p.set('contract_type', type);
+    navigate(`/offres?${p.toString()}`);
   };
  
   return (
@@ -117,7 +121,12 @@ const Home = () => {
             <div
               key={i}
               style={{ ...styles.categoryCard, background: cat.grad }}
-              onClick={() => navigate(`/offres?category=${cat.label}`)}
+              onClick={() => {
+                const p = new URLSearchParams();
+                if (cat.search) p.set('search', cat.search);
+                if (cat.contract_type) p.set('contract_type', cat.contract_type);
+                navigate(`/offres?${p.toString()}`);
+              }}
             >
               <div style={styles.catShine} />
               <span style={styles.catIcon}>{cat.icon}</span>

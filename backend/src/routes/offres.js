@@ -33,7 +33,7 @@ router.get('/', async (req, res, next) => {
     }
 
     if (contract_type && contract_type !== 'Tous types') {
-      query += ' AND contract_type = ?'
+      query += ' AND LOWER(contract_type) = LOWER(?)'
       params.push(contract_type)
     }
 
