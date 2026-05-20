@@ -12,7 +12,7 @@ jobs:
     
     defaults:
       run:
-        working-directory: frontend # On se place dans le dossier backend pour l'audit npm
+        working-directory: frontend, backend 
 
     steps:
       - name: Recuperer le code source
