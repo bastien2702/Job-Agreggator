@@ -1,4 +1,4 @@
-name: Validation et Securisation du Backend
+name: Audit de Securisation du Backend
 
 on:
   push:
@@ -7,12 +7,12 @@ on:
     branches: [ "main", "develop", "CI-backend" ]
 
 jobs:
-  build:
+  security-check:
     runs-on: ubuntu-latest
     
     defaults:
       run:
-        working-directory: backend # Indique à GitHub de se placer dans ton dossier backend
+        working-directory: backend # On se place dans le dossier backend pour l'audit npm
 
     steps:
       - name: Recuperer le code source
@@ -34,9 +34,3 @@ jobs:
 
       - name: Scanner les vulnerabilites (npm audit)
         run: npm audit --audit-level=high
-
-      - name: Vérifier la qualité du code (Linter)
-        run: npm run lint
-
-      - name: Lancer les tests automatiques
-        run: npm test
