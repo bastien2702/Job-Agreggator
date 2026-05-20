@@ -1,4 +1,4 @@
-name: Audit de Securisation Global (Back + Front)
+name: Audit Global
 
 on:
   push:
@@ -7,56 +7,48 @@ on:
     branches: [ "main", "develop", "CI-backend" ]
 
 jobs:
-  # ----------------------------------------------------
-  # JOB 1 : VERIFICATION DU BACKEND
-  # ----------------------------------------------------
-  security-backend:
+  backend-security:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: backend # Cible le dossier backend
-
+        working-directory: backend
     steps:
-      - name: Recuperer le code source
+      - name: Checkout code
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Scanner les fuites de secrets (TruffleHog)
+      - name: TruffleHog Scan
         run: |
           docker run --rm -v "$(pwd):/pwd" trufflesecurity/trufflehog:latest filesystem /pwd --only-verified
 
-      - name: Configurer Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Installer les dependances Backend
+      - name: Install Back
         run: npm install
 
-      - name: Scanner les vulnerabilites Backend (npm audit)
+      - name: Audit Back
         run: npm audit --audit-level=high
 
-  # ----------------------------------------------------
-  # JOB 2 : VERIFICATION DU FRONTEND
-  # ----------------------------------------------------
-  security-frontend:
+  frontend-security:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: frontend # Cible le dossier frontend
-
+        working-directory: frontend
     steps:
-      - name: Recuperer le code source
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Configurer Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Installer les dependances Frontend
+      - name: Install Front
         run: npm install
 
-      - name: Scanner les vulnerabilites Frontend (npm audit)
+      - name: Audit Front
         run: npm audit --audit-level=high
