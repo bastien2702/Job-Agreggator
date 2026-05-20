@@ -4,7 +4,7 @@ on:
   push:
     branches: [ "main", "develop", "CI-backend" ]
   pull_request:
-    branches: [ "main", "develop", "CI-backend",  ]
+    branches: [ "main", "develop", "CI-backend", "CI/workflow"  ]
 
 jobs:
   security-check:
@@ -12,7 +12,7 @@ jobs:
     
     defaults:
       run:
-        working-directory: backend # On se place dans le dossier backend pour l'audit npm
+        working-directory: frontend # On se place dans le dossier backend pour l'audit npm
 
     steps:
       - name: Recuperer le code source
