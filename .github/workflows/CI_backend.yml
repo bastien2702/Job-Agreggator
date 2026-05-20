@@ -23,7 +23,7 @@ jobs:
       - name: Scanner les fuites de secrets (TruffleHog)
         run: |
           docker run --rm -v "$(pwd):/pwd" trufflesecurity/trufflehog:latest filesystem /pwd --only-verified
-          
+
       - name: Configurer Node.js
         uses: actions/setup-node@v4
         with:
@@ -34,6 +34,9 @@ jobs:
 
       - name: Scanner les vulnerabilites (npm audit)
         run: npm audit --audit-level=high
+
+      - name: Vérifier la qualité du code (Linter)
+        run: npm run lint
 
       - name: Lancer les tests automatiques
         run: npm test
