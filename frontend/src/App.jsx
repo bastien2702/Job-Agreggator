@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { ClerkProvider, AuthenticateWithRedirectCallback, useClerk, useUser } from '@clerk/clerk-react';
+import { ClerkProvider, AuthenticateWithRedirectCallback, useClerk, useUser, useAuth } from '@clerk/clerk-react';
 import './index.css';
 
 import Navbar from './components/Navbar';
@@ -20,6 +20,7 @@ const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 function AppInner() {
   const { signOut } = useClerk();
   const { user: clerkUser, isSignedIn, isLoaded } = useUser();
+  const { getToken } = useAuth();
   const [user, setUser] = useState(null);
 
   useEffect(() => {
@@ -40,12 +41,18 @@ function AppInner() {
       };
       setUser(userData);
       localStorage.setItem('user', JSON.stringify(userData));
+
+      const refreshToken = async () => {
+        const token = await getToken();
+        if (token) localStorage.setItem('token', token);
+      };
+      refreshToken();
+      const interval = setInterval(refreshToken, 50 * 60 * 1000);
+      return () => clearInterval(interval);
     } else if (isLoaded && !isSignedIn) {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        setUser(null);
-        localStorage.removeItem('user');
-      }
+      setUser(null);
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
     }
   }, [isSignedIn, clerkUser, isLoaded]);
 

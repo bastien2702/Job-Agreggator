@@ -16,22 +16,23 @@ router.post('/message', async (req, res, next) => {
       return res.status(400).json({ error: 'Le champ messages (tableau) est requis' })
     }
 
-    if (!process.env.ANTHROPIC_API_KEY) {
-      return res.status(503).json({ error: 'Clé API Anthropic non configurée (ANTHROPIC_API_KEY)' })
+    if (!process.env.GROQ_API_KEY) {
+      return res.status(503).json({ error: 'Clé API Groq non configurée (GROQ_API_KEY)' })
     }
 
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-api-key': process.env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01'
+        'Authorization': `Bearer ${process.env.GROQ_API_KEY}`
       },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
+        model: 'llama-3.3-70b-versatile',
         max_tokens: 1024,
-        system: SYSTEM_PROMPT,
-        messages
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          ...messages
+        ]
       })
     })
 
@@ -41,7 +42,7 @@ router.post('/message', async (req, res, next) => {
     }
 
     const data = await response.json()
-    return res.status(200).json({ reply: data.content[0].text })
+    return res.status(200).json({ reply: data.choices[0].message.content })
 
   } catch (err) {
     next(err)
