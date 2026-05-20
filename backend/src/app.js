@@ -10,6 +10,8 @@ app.use(cors({
   credentials: true
 }))
 
+app.use('/webhooks/clerk', express.raw({ type: 'application/json' }), require('./routes/clerkWebhooks'))
+
 app.use(express.json())
 app.use(globalLimiter)
 
@@ -20,6 +22,6 @@ app.use('/ingestion', require('./routes/importer'))
 
 app.use(require('./middlewares/error'))
 
-app.listen(process.env.PORT || 3000, () => {
+app.listen(process.env.PORT || 3000, '0.0.0.0', () => {
   console.log(`Serveur lancé sur le port ${process.env.PORT || 3000}`)
 })
