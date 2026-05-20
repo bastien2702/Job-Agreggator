@@ -10,6 +10,7 @@ from app.ingestion.pipeline import run_pipeline
 from app.analytics.skill_trends import get_skill_trends
 from app.analytics.location_stats import get_location_stats
 from app.analytics.salary_stats import get_salary_stats
+from app.analytics.contract_trends import get_contract_trends
 from app.ai.evaluator import evaluate_offer
 from app.ai.skill_extractor import extract_skills
 
@@ -88,6 +89,15 @@ def locations_endpoint(top: int = 15):
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"DB inaccessible : {e}")
     return {"data": get_location_stats(offers, top_n=top), "total_offers": len(offers)}
+
+
+@app.get("/analyze/contracts")
+def contracts_endpoint():
+    try:
+        offers = _get_offers_from_db()
+    except Exception as e:
+        raise HTTPException(status_code=503, detail=f"DB inaccessible : {e}")
+    return {"data": get_contract_trends(offers), "total_offers": len(offers)}
 
 
 # ── IA ────────────────────────────────────────────────────────────────────────
