@@ -5,6 +5,7 @@ import axios from 'axios';
 import 'leaflet/dist/leaflet.css';
 
 const CITY_COORDS = {
+  // France
   'Paris': [48.8566, 2.3522],
   'Lyon': [45.7640, 4.8357],
   'Marseille': [43.2965, 5.3698],
@@ -39,9 +40,50 @@ const CITY_COORDS = {
   'Mulhouse': [47.7508, 7.3359],
   'Remote': [46.6034, 1.8883],
   'Télétravail': [46.6034, 1.8883],
+  // Europe
+  'Londres': [51.5074, -0.1278],
+  'London': [51.5074, -0.1278],
+  'Berlin': [52.5200, 13.4050],
+  'Madrid': [40.4168, -3.7038],
+  'Barcelone': [41.3851, 2.1734],
+  'Barcelona': [41.3851, 2.1734],
+  'Amsterdam': [52.3676, 4.9041],
+  'Bruxelles': [50.8503, 4.3517],
+  'Brussels': [50.8503, 4.3517],
+  'Genève': [46.2044, 6.1432],
+  'Geneva': [46.2044, 6.1432],
+  'Zurich': [47.3769, 8.5417],
+  'Lisbonne': [38.7169, -9.1399],
+  'Lisbon': [38.7169, -9.1399],
+  'Rome': [41.9028, 12.4964],
+  'Milan': [45.4642, 9.1900],
+  'Munich': [48.1351, 11.5820],
+  'Hambourg': [53.5753, 10.0153],
+  'Hamburg': [53.5753, 10.0153],
+  'Vienne': [48.2082, 16.3738],
+  'Vienna': [48.2082, 16.3738],
+  'Stockholm': [59.3293, 18.0686],
+  'Oslo': [59.9139, 10.7522],
+  'Copenhague': [55.6761, 12.5683],
+  'Copenhagen': [55.6761, 12.5683],
+  'Dublin': [53.3498, -6.2603],
+  'Luxembourg': [49.6116, 6.1319],
+  'Lausanne': [46.5197, 6.6323],
+  'Bâle': [47.5596, 7.5886],
+  // Monde
+  'New York': [40.7128, -74.0060],
+  'San Francisco': [37.7749, -122.4194],
+  'Montréal': [45.5017, -73.5673],
+  'Montreal': [45.5017, -73.5673],
+  'Toronto': [43.6532, -79.3832],
+  'Dubai': [25.2048, 55.2708],
+  'Singapour': [1.3521, 103.8198],
+  'Singapore': [1.3521, 103.8198],
+  'Tokyo': [35.6762, 139.6503],
 };
 
 const REGIONS = {
+  // France
   'Île-de-France': ['Paris'],
   'Auvergne-Rhône-Alpes': ['Lyon', 'Grenoble', 'Saint-Étienne', 'Clermont-Ferrand'],
   'Provence-Alpes-Côte d\'Azur': ['Marseille', 'Nice', 'Toulon', 'Aix-en-Provence'],
@@ -54,6 +96,18 @@ const REGIONS = {
   'Normandie': ['Rouen', 'Caen'],
   'Bourgogne-Franche-Comté': ['Dijon', 'Besançon'],
   'Centre-Val de Loire': ['Orléans', 'Tours'],
+  // Europe
+  'Royaume-Uni': ['Londres', 'London', 'Dublin'],
+  'Allemagne': ['Berlin', 'Munich', 'Hambourg', 'Hamburg'],
+  'Espagne': ['Madrid', 'Barcelone', 'Barcelona'],
+  'Pays-Bas & Belgique': ['Amsterdam', 'Bruxelles', 'Brussels'],
+  'Suisse': ['Genève', 'Geneva', 'Zurich', 'Lausanne', 'Bâle'],
+  'Europe du Nord': ['Stockholm', 'Oslo', 'Copenhague', 'Copenhagen'],
+  'Europe du Sud': ['Rome', 'Milan', 'Lisbonne', 'Lisbon'],
+  'Autres Europe': ['Vienne', 'Vienna', 'Luxembourg'],
+  // Monde
+  'Amérique du Nord': ['New York', 'San Francisco', 'Montréal', 'Montreal', 'Toronto'],
+  'Asie & Moyen-Orient': ['Dubai', 'Singapour', 'Singapore', 'Tokyo'],
   'Remote / Télétravail': ['Remote', 'Télétravail'],
 };
 
@@ -210,8 +264,8 @@ const MapView = () => {
         {/* Map */}
         <div style={styles.mapWrapper}>
           <MapContainer
-            center={[46.6034, 1.8883]}
-            zoom={6}
+            center={[48.0, 10.0]}
+            zoom={4}
             style={{ width: '100%', height: '100%', borderRadius: '0 24px 24px 0' }}
             zoomControl={true}
           >
