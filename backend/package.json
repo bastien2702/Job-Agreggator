@@ -8,6 +8,11 @@
     "type": "git",
     "url": "git+https://github.com/EpitechBachelorPromo2028/B-YEP-200-MAR-2-1-jobaggregator-4.git"
   },
+
+  "scripts": {
+    "test": "echo \"Pas de tests pour le moment\""
+  },
+  
   "keywords": [],
   "author": "",
   "license": "ISC",
