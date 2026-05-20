@@ -14,8 +14,8 @@ const Login = ({ onLogin }) => {
     try {
       await signIn.authenticateWithRedirect({
         strategy: 'oauth_google',
-        redirectUrl: 'http://localhost/sso-callback',
-        redirectUrlComplete: 'http://localhost/',
+        redirectUrl: 'http://localhost:8080/sso-callback',
+        redirectUrlComplete: 'http://localhost:8080/',
       });
     } catch (err) {
       console.error('Clerk error:', err);
@@ -28,8 +28,8 @@ const Login = ({ onLogin }) => {
     try {
       await signIn.authenticateWithRedirect({
         strategy: 'oauth_microsoft',
-        redirectUrl: 'http://localhost/sso-callback',
-        redirectUrlComplete: 'http://localhost/',
+        redirectUrl: 'http://localhost:8080/sso-callback',
+        redirectUrlComplete: 'http://localhost:8080/',
       });
     } catch (err) {
       console.error('Clerk error:', err);
@@ -42,8 +42,8 @@ const Login = ({ onLogin }) => {
     try {
       await signIn.authenticateWithRedirect({
         strategy: 'oauth_apple',
-        redirectUrl: 'http://localhost/sso-callback',
-        redirectUrlComplete: 'http://localhost/',
+        redirectUrl: 'http://localhost:8080/sso-callback',
+        redirectUrlComplete: 'http://localhost:8080/',
       });
     } catch (err) {
       console.error('Clerk error:', err);

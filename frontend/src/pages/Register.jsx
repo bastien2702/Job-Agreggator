@@ -13,8 +13,8 @@ const Register = ({ onLogin }) => {
     try {
       await signUp.authenticateWithRedirect({
         strategy,
-        redirectUrl: 'http://localhost/sso-callback',
-        redirectUrlComplete: 'http://localhost/quiz',
+        redirectUrl: 'http://localhost:8080/sso-callback',
+        redirectUrlComplete: 'http://localhost:8080/quiz',
       });
     } catch (err) {
       console.error('Clerk error:', err);
