@@ -2,7 +2,7 @@ name: Audit de Securisation du Backend
 
 on:
   push:
-    branches: [ "main", "develop", "CI-backend" ]
+    branches: [ "main", "develop", "CI-backend", "CI/workflow" ]
   pull_request:
     branches: [ "main", "develop", "CI-backend", "CI/workflow"  ]
 
