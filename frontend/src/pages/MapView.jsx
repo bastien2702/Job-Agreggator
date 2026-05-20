@@ -73,14 +73,26 @@ function FitBounds({ bounds }) {
   return null;
 }
 
+const CONTRACT_TYPES = ['Tous', 'CDI', 'CDD', 'Stage', 'Alternance', 'Freelance'];
+
+const CONTRACT_COLORS = {
+  'CDI': '#00C896',
+  'CDD': '#6366F1',
+  'Stage': '#F97316',
+  'Alternance': '#EAB308',
+  'Freelance': '#EC4899',
+  'Tous': '#00AADD',
+};
+
 const MapView = () => {
   const navigate = useNavigate();
   const [offers, setOffers] = useState([]);
   const [selectedRegion, setSelectedRegion] = useState(null);
+  const [selectedContract, setSelectedContract] = useState('Tous');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get('http://localhost:3000/offres?limit=200')
+    axios.get('http://localhost:3000/offres?limit=500')
       .then(res => setOffers(res.data.offers || []))
       .catch(() => setOffers([]))
       .finally(() => setLoading(false));
@@ -100,11 +112,15 @@ const MapView = () => {
     }
   }
 
+  const contractFiltered = selectedContract === 'Tous'
+    ? offers
+    : offers.filter(o => (o.contract_type || '').toLowerCase() === selectedContract.toLowerCase());
+
   const activeCities = selectedRegion ? (REGIONS[selectedRegion] || []) : Object.keys(offersByCity);
 
-  const filteredOffers = selectedRegion
-    ? offers.filter(o => activeCities.some(c => (o.location || '').toLowerCase().includes(c.toLowerCase())))
-    : offers;
+  const filteredOffers = contractFiltered.filter(o =>
+    !selectedRegion || activeCities.some(c => (o.location || '').toLowerCase().includes(c.toLowerCase()))
+  );
 
   const markerBounds = activeCities
     .filter(c => CITY_COORDS[c] && offersByCity[c])
@@ -123,6 +139,24 @@ const MapView = () => {
             <p style={styles.sidebarSub}>
               {loading ? 'Chargement...' : `${filteredOffers.length} offre${filteredOffers.length > 1 ? 's' : ''} ${selectedRegion ? `en ${selectedRegion}` : 'partout en France'}`}
             </p>
+          </div>
+
+          {/* Filtre contrat */}
+          <div style={styles.contractFilter}>
+            {CONTRACT_TYPES.map(type => (
+              <button
+                key={type}
+                onClick={() => setSelectedContract(type)}
+                style={{
+                  ...styles.contractBtn,
+                  background: selectedContract === type ? CONTRACT_COLORS[type] : 'rgba(255,255,255,0.5)',
+                  color: selectedContract === type ? 'white' : '#1a3a4a',
+                  border: `1px solid ${selectedContract === type ? CONTRACT_COLORS[type] : 'rgba(255,255,255,0.7)'}`,
+                }}
+              >
+                {type}
+              </button>
+            ))}
           </div>
 
           <div style={styles.regionList}>
@@ -191,15 +225,20 @@ const MapView = () => {
             {Object.entries(offersByCity).map(([city, cityOffers], i) => {
               const coords = CITY_COORDS[city];
               if (!coords) return null;
+              const cityFilteredOffers = contractFiltered.filter(o =>
+                (o.location || '').toLowerCase().includes(city.toLowerCase())
+              );
+              if (cityFilteredOffers.length === 0) return null;
               const isActive = !selectedRegion || activeCities.includes(city);
-              const regionIdx = Object.keys(REGIONS).findIndex(r => REGIONS[r].includes(city));
-              const color = regionIdx >= 0 ? REGION_COLORS[regionIdx % REGION_COLORS.length] : '#00AADD';
+              const color = selectedContract !== 'Tous'
+                ? CONTRACT_COLORS[selectedContract]
+                : REGION_COLORS[Object.keys(REGIONS).findIndex(r => REGIONS[r].includes(city)) % REGION_COLORS.length] || '#00AADD';
 
               return (
                 <CircleMarker
                   key={city}
                   center={coords}
-                  radius={Math.min(8 + cityOffers.length * 2, 28)}
+                  radius={Math.min(8 + cityFilteredOffers.length * 2, 28)}
                   fillColor={isActive ? color : '#ccc'}
                   color={isActive ? color : '#aaa'}
                   fillOpacity={isActive ? 0.85 : 0.3}
@@ -296,6 +335,23 @@ const styles = {
     color: '#5a9ab5',
     margin: '4px 0 0',
     fontWeight: 600,
+  },
+  contractFilter: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: 6,
+    padding: '10px 12px',
+    borderBottom: '1px solid rgba(255,255,255,0.6)',
+    flexShrink: 0,
+  },
+  contractBtn: {
+    borderRadius: 999,
+    padding: '4px 12px',
+    fontSize: 11,
+    fontWeight: 700,
+    cursor: 'pointer',
+    transition: 'all 0.15s',
+    fontFamily: 'Nunito, sans-serif',
   },
   regionList: {
     padding: '10px 12px',
