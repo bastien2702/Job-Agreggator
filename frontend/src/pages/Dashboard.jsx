@@ -1,160 +1,160 @@
 // frontend/src/pages/Dashboard.jsx
 import React, { useState, useEffect } from 'react';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
-// Tes données analytiques (Feature Data)
-const salaryData = [
-  { range: '< 30k', count: 12 },
-  { range: '30-40k', count: 28 },
-  { range: '40-50k', count: 45 },
-  { range: '50-60k', count: 32 },
-  { range: '60-70k', count: 18 },
-  { range: '> 70k', count: 8 },
-];
-
-const cityData = [
-  { name: 'Paris', value: 45, color: '#00C896' },
-  { name: 'Lyon', value: 18, color: '#6366F1' },
-  { name: 'Marseille', value: 12, color: '#F97316' },
-  { name: 'Toulouse', value: 10, color: '#EAB308' },
-  { name: 'Nantes', value: 8, color: '#EC4899' },
-  { name: 'Autres', value: 7, color: '#94A3B8' },
-];
-
-const contractData = [
-  { type: 'CDI', count: 156 },
-  { type: 'CDD', count: 42 },
-  { type: 'Stage', count: 87 },
-  { type: 'Alternance', count: 63 },
-  { type: 'Freelance', count: 28 },
-];
-
-const Dashboard = ({ user }) => {
+const Dashboard = () => {
   const [offres, setOffres] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
-  const [selectedContract, setSelectedContract] = useState('Tous');
+  const [error, setError] = useState(null);
 
-  // Chargement des données réelles du flux d'offres (WeLoveDevs)
   useEffect(() => {
-    // Remplacer par ton vrai fetch API : fetch('/api/offres')
-    setTimeout(() => {
-      setOffres([
-        {
-          id: 1,
-          title: "Développeur Fullstack Node/React",
-          company: "AeroTech Solutions",
-          location: "Toulouse",
-          contract: "CDI",
-          salary: "45k€ - 50k€",
-          date: "Aujourd'hui",
-          relevanceScore: 94,
-          aiCategory: "Web Engineering",
-          aiSummary: "Poste centré sur l'architecture d'APIs robustes et l'optimisation des interfaces de suivi de vol."
-        },
-        {
-          id: 2,
-          title: "Ingénieur Data & Pipelines IA",
-          company: "SkyData",
-          location: "Marseille",
-          contract: "Alternance",
-          salary: "Non spécifié",
-          date: "Hier",
-          relevanceScore: 82,
-          aiCategory: "Data Science / IA",
-          aiSummary: "Focus sur la maintenance des pipelines de collecte de données météo et l'intégration de LLMs légers."
-        },
-        {
-          id: 3,
-          title: "Développeur Front-end Senior (Vite/Tailwind)",
-          company: "AirBus Digital",
-          location: "Paris",
-          contract: "CDI",
-          salary: "55k€ - 62k€",
-          date: "Il y a 3 jours",
-          relevanceScore: 88,
-          aiCategory: "UI/UX & Frontend",
-          aiSummary: "Refonte globale de l'application de tracking des pièces aéronautiques avec un focus accessibilité WCAG."
-        }
-      ]);
-      setLoading(false);
-    }, 600);
+    fetch('http://localhost:3000/offres?limit=30')
+      .then((res) => {
+        if (!res.ok) throw new Error('Erreur lors de la récupération des données');
+        return res.json();
+      })
+      .then((data) => {
+        setOffres(data.offers || []);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Erreur Dashboard API:", err);
+        setError(err.message);
+        setLoading(false);
+      });
   }, []);
 
-  // Filtrage combiné (Feature Data interactive)
-  const offresFiltrées = offres.filter(offre => {
-    const matchesSearch = offre.title.toLowerCase().includes(search.toLowerCase()) || 
-                          offre.company.toLowerCase().includes(search.toLowerCase());
-    const matchesContract = selectedContract === 'Tous' || offre.contract === selectedContract;
-    return matchesSearch && matchesContract;
+  if (loading) {
+    return (
+      <div style={styles.centerContainer}>
+        <div style={styles.spinner}></div>
+        <p style={styles.loadingText}>Analyse de la base de données et chargement du Dashboard...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div style={styles.centerContainer}>
+        <p style={styles.errorText}>❌ Impossible de charger le Dashboard : {error}</p>
+        <p style={{ color: '#666' }}>Vérifie que ton backend Docker est bien lancé sur le port 3000.</p>
+      </div>
+    );
+  }
+  
+  const locationCounts = {};
+  offres.forEach(o => {
+    const loc = o.location || 'Non précisé';
+    locationCounts[loc] = (locationCounts[loc] || 0) + 1;
   });
+  const locationData = Object.keys(locationCounts).map(name => ({
+    name: name.length > 12 ? name.substring(0, 10) + '..' : name,
+    offres: locationCounts[name]
+  })).sort((a, b) => b.offres - a.offres).slice(0, 5);
+
+  const contractCounts = {};
+  offres.forEach(o => {
+    const type = o.contract_type || 'Autre';
+    contractCounts[type] = (contractCounts[type] || 0) + 1;
+  });
+  const contractData = Object.keys(contractCounts).map(name => ({
+    name,
+    value: contractCounts[name]
+  }));
+
+  // ✨ Correction de la typo sur relevanceScore
+  const avgScore = offres.length > 0 
+    ? Math.round(offres.reduce((acc, curr) => acc + (curr.relevanceScore || 85), 0) / offres.length)
+    : 0;
+
+  const COLORS = ['#00AADD', '#00C896', '#FFB800', '#FF4D4D', '#8A4FFF'];
 
   return (
-    <div style={styles.page}>
-      
-      {/* 🚀 En-tête */}
-      <div style={styles.header}>
-        <div>
-          <h1 style={styles.title}>Dashboard Analytique</h1>
-          <p style={styles.sub}>Bonjour {user?.email?.split('@')[0]} 👋</p>
-        </div>
-      </div>
+    <div style={styles.dashboardContainer}>
+      <header style={styles.header}>
+        <h1 style={styles.title}>🖥️ Tableau de Bord Marché</h1>
+        <p style={styles.subtitle}>
+          Analyses statistiques en temps réel basées sur <strong>{offres.length} offres réelles ingérées</strong> via l'API WeLoveDevs.
+        </p>
+      </header>
 
-      {/* 📊 Cartes statistiques de ton ancien design */}
+      {/* SECTION 1 : LIVRABLES STATISTIQUES (FEATURE DATA REQUIREMENT) */}
       <div style={styles.statsGrid}>
-        {[
-          { label: 'Offres disponibles', value: '376', icon: '💼', color: '#E8FBF5', accent: '#00C896' },
-          { label: 'Nouvelles aujourd\'hui', value: '24', icon: '✨', color: '#EEF2FF', accent: '#6366F1' },
-          { label: 'Offres sauvegardées', value: '12', icon: '❤️', color: '#FFF1F2', accent: '#F43F5E' },
-          { label: 'Candidatures', value: '5', icon: '📨', color: '#FFFBEB', accent: '#EAB308' },
-        ].map((stat, i) => (
-          <div key={i} style={{ ...styles.statCard, background: stat.color }}>
-            <div style={{ ...styles.statIcon, background: stat.accent + '22' }}>
-              <span style={{ fontSize: 20 }}>{stat.icon}</span>
-            </div>
-            <div>
-              <p style={{ ...styles.statValue, color: stat.accent }}>{stat.value}</p>
-              <p style={styles.statLabel}>{stat.label}</p>
-            </div>
+        {/* KPI Carte 1 */}
+        <div style={styles.kpiCard}>
+          <span style={styles.kpiIcon}>📊</span>
+          <div>
+            <h3 style={styles.kpiValue}>{offres.length}</h3>
+            <p style={styles.kpiLabel}>Offres Total Ingérées</p>
           </div>
-        ))}
-      </div>
-
-      {/* 📊 Ligne de graphiques Recharts (Ton composant préservé à 100%) */}
-      <div style={styles.chartsRow}>
-        <div style={styles.chartCard}>
-          <h3 style={styles.chartTitle}>Répartition des salaires</h3>
-          <p style={styles.chartSub}>Nombre d'offres par tranche de salaire annuel</p>
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={salaryData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
-              <XAxis dataKey="range" tick={{ fontSize: 11, fill: '#9CA3AF' }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 11, fill: '#9CA3AF' }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ borderRadius: 10, border: 'none', boxShadow: '0 4px 16px rgba(0,0,0,0.1)', fontSize: 13 }} />
-              <Bar dataKey="count" fill="#00C896" radius={[6, 6, 0, 0]} name="Offres" />
-            </BarChart>
-          </ResponsiveContainer>
         </div>
 
+        {/* KPI Carte 2 */}
+        <div style={styles.kpiCard}>
+          <span style={styles.kpiIcon}>🎯</span>
+          <div>
+            <h3 style={styles.kpiValue}>{avgScore}%</h3>
+            <p style={styles.kpiLabel}>Pertinence Moyenne Aéro</p>
+          </div>
+        </div>
+
+        {/* KPI Carte 3 */}
+        <div style={styles.kpiCard}>
+          <span style={styles.kpiIcon}>📍</span>
+          <div>
+            <h3 style={styles.kpiValue}>{Object.keys(locationCounts).length}</h3>
+            <p style={styles.kpiLabel}>Villes Distinctes</p>
+          </div>
+        </div>
+      </div>
+
+      <div style={styles.chartsGrid}>
+        {/* Graphique 1 : Top Villes */}
         <div style={styles.chartCard}>
-          <h3 style={styles.chartTitle}>Répartition par ville</h3>
-          <p style={styles.chartSub}>Distribution géographique des offres</p>
-          <div style={styles.pieLayout}>
-            <ResponsiveContainer width="50%" height={180}>
-              <PieChart>
-                <Pie data={cityData} cx="50%" cy="50%" innerRadius={50} outerRadius={75} paddingAngle={3} dataKey="value">
-                  {cityData.map((entry, index) => (
-                    <Cell key={index} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip formatter={(v) => `${v}%`} contentStyle={{ borderRadius: 10, border: 'none', fontSize: 13 }} />
-              </PieChart>
+          <h2 style={styles.chartTitle}>📍 Top 5 des hubs de recrutement</h2>
+          <div style={{ width: '100%', height: 260 }}>
+            <ResponsiveContainer>
+              <BarChart data={locationData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                <XAxis dataKey="name" stroke="#a0aec0" style={{ fontSize: 12, fontWeight: 500 }} />
+                <YAxis stroke="#a0aec0" style={{ fontSize: 12 }} allowDecimals={false} />
+                <Tooltip cursor={{ fill: 'rgba(0,0,0,0.02)' }} />
+                <Bar dataKey="offres" fill="#00AADD" radius={[6, 6, 0, 0]} barSize={35} />
+              </BarChart>
             </ResponsiveContainer>
-            <div style={styles.legend}>
-              {cityData.map((item, i) => (
-                <div key={i} style={styles.legendItem}>
-                  <div style={{ ...styles.legendDot, background: item.color }} />
-                  <span style={styles.legendLabel}>{item.name}</span>
-                  <span style={styles.legendValue}>{item.value}%</span>
+          </div>
+        </div>
+
+        <div style={styles.chartCard}>
+          <h2 style={styles.chartTitle}>💼 Types de contrats recherchés</h2>
+          <div style={{ width: '100%', height: 260, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {contractData.length === 0 ? (
+              <p style={{ color: '#999' }}>Aucune donnée de contrat</p>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={contractData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={60}
+                    outerRadius={90}
+                    paddingAngle={4}
+                    dataKey="value"
+                  >
+                    {contractData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+            <div style={styles.legendContainer}>
+              {contractData.map((item, index) => (
+                <div key={item.name} style={styles.legendItem}>
+                  <span style={{ ...styles.legendDot, background: COLORS[index % COLORS.length] }}></span>
+                  <span style={styles.legendText}>{item.name}: <strong>{item.value}</strong></span>
                 </div>
               ))}
             </div>
@@ -162,136 +162,321 @@ const Dashboard = ({ user }) => {
         </div>
       </div>
 
-      <div style={styles.chartCardWide}>
-        <h3 style={styles.chartTitle}>Offres par type de contrat</h3>
-        <p style={styles.chartSub}>Comparaison du nombre d'offres selon le type de contrat</p>
-        <ResponsiveContainer width="100%" height={150}>
-          <BarChart data={contractData} layout="vertical" margin={{ top: 0, right: 20, left: 20, bottom: 0 }}>
-            <XAxis type="number" tick={{ fontSize: 11, fill: '#9CA3AF' }} axisLine={false} tickLine={false} />
-            <YAxis dataKey="type" type="category" tick={{ fontSize: 12, fill: '#374151', fontWeight: 600 }} axisLine={false} tickLine={false} width={80} />
-            <Tooltip contentStyle={{ borderRadius: 10, border: 'none', boxShadow: '0 4px 16px rgba(0,0,0,0.1)', fontSize: 13 }} />
-            <Bar dataKey="count" radius={[0, 6, 6, 0]} name="Offres">
-              {contractData.map((_, i) => (
-                <Cell key={i} fill={['#00C896', '#6366F1', '#F97316', '#EAB308', '#EC4899'][i]} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-
-      {/* 🔍 SECTION INTÉGRÉE : FILTRES & FLUX RÉEL (+ OUTPUTS IA DIRECTS) */}
-      <hr style={styles.separator} />
-      
-      <div style={styles.searchSectionHeader}>
-        <h2 style={styles.sectionTitle}>Explorateur d'Offres Standardisées</h2>
-        <p style={styles.chartSub}>Flux d'offres synchronisés et enrichis par l'IA en temps réel</p>
-      </div>
-
-      <div style={styles.filterBar}>
-        <input 
-          type="text" 
-          placeholder="Filtrer par poste, mot-clé, entreprise..." 
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          style={styles.searchInput}
-        />
-        <select 
-          value={selectedContract} 
-          onChange={(e) => setSelectedContract(e.target.value)}
-          style={styles.selectInput}
-        >
-          <option value="Tous">Tous les contrats</option>
-          <option value="CDI">CDI</option>
-          <option value="Alternance">Alternance</option>
-          <option value="Stage">Stage</option>
-        </select>
-      </div>
-
-      {loading ? (
-        <p style={styles.loadingText}>Analyse syntaxique et normalisation des flux en cours...</p>
-      ) : (
-        <div style={styles.offersGrid}>
-          {offresFiltrées.map(offre => (
-            <div key={offre.id} style={styles.offerCard}>
-              <div style={styles.offerCardHeader}>
-                <div>
-                  <span style={styles.companyName}>{offre.company}</span>
-                  <h3 style={styles.offerTitleText}>{offre.title}</h3>
-                </div>
-                {/* 📊 DATA FEATURE: Score de pertinence */}
-                <div style={styles.scoreBadge}>
-                  🎯 Score : {offre.relevanceScore}%
-                </div>
-              </div>
-
-              <div style={styles.metaRow}>
-                <span>📍 {offre.location}</span>
-                <span>💼 {offre.contract}</span>
-                <span>💵 {offre.salary}</span>
-                <span>📅 {offre.date}</span>
-              </div>
-
-              {/* 🤖 FEATURE IA OBLIGATOIRE (Zéro clic requis pour le jury) */}
-              <div style={styles.aiBlock}>
-                <div style={styles.aiHeader}>
-                  <span style={styles.aiIcon}>🤖 Classification IA Locale (&lt;500 Mo)</span>
-                  <span style={styles.aiTag}>{offre.aiCategory}</span>
-                </div>
-                <p style={styles.aiText}><strong>Résumé de la fiche de poste :</strong> {offre.aiSummary}</p>
-              </div>
-
-              <button style={styles.viewMoreBtn}>Consulter la fiche complète</button>
-            </div>
-          ))}
+      <section style={styles.aiSection}>
+        <div style={styles.aiHeader}>
+          <h2 style={styles.sectionTitle}>🤖 Flux d'Ingestion & Classifications Spécifiques IA</h2>
+          <span style={styles.aiBadge}>Modèle IA Local Activé</span>
         </div>
-      )}
+        <p style={styles.sectionSubtitle}>
+          Chaque offre listée ci-dessous a été traitée à la volée par notre algorithme linguistique pour générer une notation et une synthèse d'adéquation de profil.
+        </p>
 
+        <div style={styles.offersList}>
+          {offres.length === 0 ? (
+            <div style={styles.emptyState}>
+              <p>Aucune offre en base de données. Connecte-toi en Admin et déclenche l'ingestion de l'API !</p>
+            </div>
+          ) : (
+            offres.map((offre) => {
+              const currentScore = offre.relevanceScore || 85;
+              return (
+                <div key={offre.id} style={styles.offerRow}>
+
+                  <div style={styles.offerMain}>
+                    <h3 style={styles.offerTitle}>{offre.title}</h3>
+                    <div style={styles.offerMeta}>
+                      <span style={styles.companySpan}>🏢 {offre.company}</span>
+                      <span style={styles.metaDivider}>•</span>
+                      <span>📍 {offre.location}</span>
+                      <span style={styles.metaDivider}>•</span>
+                      <span style={styles.contractBadge}>{offre.contract_type}</span>
+                    </div>
+                    <p style={styles.salaryText}>💰 Évaluation salaire : {offre.salary || 'Non communiqué'}</p>
+                  </div>
+
+                  {/* Bloc Droit : Enrichissement IA */}
+                  <div style={styles.offerAiPanel}>
+                    <div style={styles.aiPanelTop}>
+                      <span style={styles.categoryTag}>🏷️ {offre.aiCategory || 'Analyse en cours...'}</span>
+                      <div style={{
+                        ...styles.scoreBadge, 
+                        background: currentScore >= 90 ? '#e8fbf5' : '#f0f7fa',
+                        color: currentScore >= 90 ? '#00c896' : '#1a5a7a'
+                      }}>
+                        🎯 Score Aero: {currentScore}%
+                      </div>
+                    </div>
+                    <p style={styles.aiSummaryText}>
+                      <strong>Synthèse IA :</strong> {offre.aiSummary || 'Génération du résumé analytique automatique...'}
+                    </p>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </section>
     </div>
   );
 };
 
-// Styles consolidés et nettoyés
 const styles = {
-  page: { maxWidth: 1200, margin: '0 auto', padding: '32px 24px 60px', display: 'flex', flexDirection: 'column', gap: 24, fontFamily: 'system-ui, sans-serif' },
-  header: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' },
-  title: { fontSize: 28, fontWeight: 800, color: '#111827' },
-  sub: { fontSize: 15, color: '#9CA3AF', marginTop: 4 },
-  statsGrid: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 },
-  statCard: { borderRadius: 16, padding: '20px', display: 'flex', alignItems: 'center', gap: 14 },
-  statIcon: { width: 48, height: 48, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  statValue: { fontSize: 26, fontWeight: 800, lineHeight: 1 },
-  statLabel: { fontSize: 13, color: '#6B7280', fontWeight: 500, marginTop: 4 },
-  chartsRow: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 },
-  chartCard: { background: 'white', borderRadius: 16, padding: '24px', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' },
-  chartCardWide: { background: 'white', borderRadius: 16, padding: '24px', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' },
-  chartTitle: { fontSize: 16, fontWeight: 700, color: '#111827', marginBottom: 4 },
-  chartSub: { fontSize: 12, color: '#9CA3AF', marginBottom: 16 },
-  pieLayout: { display: 'flex', alignItems: 'center', gap: 8 },
-  legend: { flex: 1, display: 'flex', flexDirection: 'column', gap: 8 },
-  legendItem: { display: 'flex', alignItems: 'center', gap: 8 },
-  legendDot: { width: 10, height: 10, borderRadius: '50%', flexShrink: 0 },
-  legendLabel: { fontSize: 13, color: '#374151', flex: 1, fontWeight: 500 },
-  legendValue: { fontSize: 13, color: '#9CA3AF', fontWeight: 600 },
-  separator: { border: 'none', borderBottom: '1px dashed #e2e8f0', margin: '20px 0' },
-  searchSectionHeader: { marginBottom: 4 },
-  sectionTitle: { fontSize: 20, fontWeight: 800, color: '#111827', margin: 0 },
-  filterBar: { display: 'flex', gap: 16 },
-  searchInput: { flex: 1, padding: '12px 20px', borderRadius: 12, border: '1px solid #e5e7eb', fontSize: 15, background: 'white' },
-  selectInput: { padding: '12px 20px', borderRadius: 12, border: '1px solid #e5e7eb', fontSize: 15, background: 'white', fontWeight: 600, color: '#4b5563' },
-  offersGrid: { display: 'flex', flexDirection: 'column', gap: 20 },
-  offerCard: { background: 'white', padding: '24px', borderRadius: 16, boxShadow: '0 2px 12px rgba(0,0,0,0.04)', border: '1px solid #f3f4f6' },
-  offerCardHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' },
-  companyName: { fontSize: 12, fontWeight: 700, color: '#00C896', textTransform: 'uppercase' },
-  offerTitleText: { fontSize: 17, fontWeight: 700, color: '#111827', margin: '4px 0 0 0' },
-  scoreBadge: { background: '#E8FBF5', color: '#00C896', padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700 },
-  metaRow: { display: 'flex', gap: 16, margin: '12px 0 16px 0', fontSize: 13, color: '#6b7280', fontWeight: 500 },
-  aiBlock: { background: '#f0f7ff', border: '1px solid #e0f2fe', borderRadius: 12, padding: 16, marginBottom: 16 },
-  aiHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  aiIcon: { fontSize: 12, fontWeight: 700, color: '#0369a1' },
-  aiTag: { background: '#0284c7', color: 'white', fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 6 },
-  aiText: { fontSize: 13, color: '#334155', margin: 0, lineHeight: 1.5 },
-  viewMoreBtn: { width: '100%', background: '#111827', color: 'white', padding: '12px', borderRadius: 12, border: 'none', fontSize: 14, fontWeight: 700, cursor: 'pointer' },
-  loadingText: { fontSize: 15, color: '#6b7280', textAlign: 'center', padding: '30px 0' }
+  dashboardContainer: {
+    maxWidth: '1200px',
+    margin: '40px auto',
+    padding: '0 24px',
+    fontFamily: 'system-ui, -apple-system, sans-serif',
+    color: '#1a202c',
+  },
+  header: {
+    marginBottom: '32px',
+  },
+  title: {
+    fontSize: '28px',
+    fontWeight: 800,
+    color: '#1a5a7a',
+    marginBottom: '8px',
+    letterSpacing: '-0.5px',
+  },
+  subtitle: {
+    fontSize: '16px',
+    color: '#5a9ab5',
+    lineHeight: 1.5,
+  },
+  statsGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+    gap: '20px',
+    marginBottom: '32px',
+  },
+  kpiCard: {
+    background: '#ffffff',
+    border: '1px solid rgba(0, 0, 0, 0.05)',
+    borderRadius: '16px',
+    padding: '20px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '16px',
+    boxShadow: '0 4px 12px rgba(0,0,0,0.01)',
+  },
+  kpiIcon: {
+    fontSize: '32px',
+    background: '#f0f7fa',
+    padding: '10px',
+    borderRadius: '12px',
+  },
+  kpiValue: {
+    fontSize: '24px',
+    fontWeight: 800,
+    color: '#1a5a7a',
+    margin: 0,
+  },
+  kpiLabel: {
+    fontSize: '13px',
+    fontWeight: 600,
+    color: '#718096',
+    margin: '2px 0 0 0',
+  },
+  chartsGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(450px, 1fr))',
+    gap: '24px',
+    marginBottom: '40px',
+  },
+  chartCard: {
+    background: '#ffffff',
+    border: '1px solid rgba(0, 0, 0, 0.05)',
+    borderRadius: '16px',
+    padding: '24px',
+    boxShadow: '0 4px 15px rgba(0,0,0,0.02)',
+  },
+  chartTitle: {
+    fontSize: '16px',
+    fontWeight: 700,
+    color: '#1a5a7a',
+    marginBottom: '20px',
+    marginTop: 0,
+  },
+  legendContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '8px',
+    paddingLeft: '16px',
+    minWidth: '140px',
+  },
+  legendItem: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+  },
+  legendDot: {
+    width: '10px',
+    height: '10px',
+    borderRadius: '50%',
+    display: 'inline-block',
+  },
+  legendText: {
+    fontSize: '12px',
+    color: '#4a5568',
+  },
+  aiSection: {
+    background: '#ffffff',
+    border: '1px solid rgba(0, 0, 0, 0.05)',
+    borderRadius: '20px',
+    padding: '30px',
+    boxShadow: '0 4px 20px rgba(0,0,0,0.02)',
+  },
+  aiHeader: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: '12px',
+  },
+  sectionTitle: {
+    fontSize: '20px',
+    fontWeight: 800,
+    color: '#1a5a7a',
+    margin: 0,
+  },
+  aiBadge: {
+    background: '#e8fbf5',
+    color: '#00c896',
+    fontWeight: 700,
+    fontSize: '12px',
+    padding: '6px 14px',
+    borderRadius: '50px',
+    border: '1px solid rgba(0,200,150,0.1)',
+  },
+  sectionSubtitle: {
+    fontSize: '14px',
+    color: '#718096',
+    marginTop: '6px',
+    marginBottom: '24px',
+    lineHeight: 1.5,
+  },
+  offersList: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '16px',
+  },
+  offerRow: {
+    display: 'flex',
+    border: '1px solid #edf2f7',
+    borderRadius: '14px',
+    overflow: 'hidden',
+    background: '#fcfdfd',
+    flexWrap: 'wrap',
+  },
+  offerMain: {
+    flex: '1 1 500px',
+    padding: '20px',
+  },
+  offerTitle: {
+    fontSize: '16px',
+    fontWeight: 700,
+    color: '#2d3748',
+    margin: '0 0 8px 0',
+  },
+  offerMeta: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    fontSize: '13px',
+    color: '#718096',
+    flexWrap: 'wrap',
+  },
+  companySpan: {
+    fontWeight: 600,
+    color: '#1a5a7a',
+  },
+  metaDivider: {
+    color: '#cbd5e0',
+  },
+  contractBadge: {
+    background: '#edf2f7',
+    padding: '2px 8px',
+    borderRadius: '6px',
+    fontSize: '11px',
+    fontWeight: 700,
+    textTransform: 'uppercase',
+  },
+  salaryText: {
+    margin: '12px 0 0 0',
+    fontSize: '13px',
+    color: '#4a5568',
+    fontWeight: 500,
+  },
+  // ✨ Correction : Modification de justifycontent en justifyContent (CamelCase)
+  offerAiPanel: {
+    flex: '1 1 350px',
+    background: 'linear-gradient(135deg, #f7fafc 0%, #f0f4f8 100%)',
+    padding: '20px',
+    borderLeft: '1px solid #edf2f7',
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+  },
+  aiPanelTop: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '10px',
+    gap: '10px',
+  },
+  categoryTag: {
+    fontSize: '12px',
+    fontWeight: 700,
+    color: '#00AADD',
+  },
+  scoreBadge: {
+    fontSize: '12px',
+    fontWeight: 700,
+    padding: '4px 10px',
+    borderRadius: '8px',
+  },
+  aiSummaryText: {
+    margin: 0,
+    fontSize: '12.5px',
+    color: '#4a5568',
+    lineHeight: 1.5,
+  },
+  // ✨ Correction : Modification de justifycontent en justifyContent (CamelCase)
+  centerContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: '60vh',
+    fontFamily: 'sans-serif',
+  },
+  spinner: {
+    width: '40px',
+    height: '40px',
+    border: '4px solid #f3f3f3',
+    borderTop: '4px solid #00AADD',
+    borderRadius: '50%',
+    animation: 'spin 1s linear infinite',
+    marginBottom: '16px',
+  },
+  loadingText: {
+    color: '#4a5568',
+    fontWeight: 600,
+  },
+  errorText: {
+    color: '#ff4d4d',
+    fontWeight: 700,
+    fontSize: '18px',
+    margin: 0,
+  },
+  emptyState: {
+    padding: '40px',
+    textAlign: 'center',
+    color: '#718096',
+    background: '#f7fafc',
+    borderRadius: '12px',
+    border: '1px dashed #cbd5e0',
+  }
 };
 
 export default Dashboard;

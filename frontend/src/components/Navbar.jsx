@@ -1,4 +1,3 @@
-// frontend/src/components/Navbar.jsx
 import React from 'react';
 import { Link } from 'react-router-dom';
 
@@ -18,7 +17,12 @@ const Navbar = ({ user, onLogout }) => {
           
           {user ? (
             <div style={styles.userSection}>
-              {/* ✨ Texte nettoyé : Uniquement "Mon Profil" */}
+              {/* 🖥️ LE BOUTON DASHBOARD AJOUTÉ ICI */}
+              <Link to="/dashboard" style={styles.dashboardLink}>
+                🖥️ Dashboard
+              </Link>
+
+              {/* 👤 Ton bouton de profil préservé */}
               <Link to="/profil" style={styles.profileLink}>
                 👤 Mon Profil
               </Link>
@@ -59,7 +63,7 @@ const styles = {
   },
   logo: { display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' },
   logoText: { fontWeight: 800, fontSize: '22px', color: '#1a5a7a', letterSpacing: '-0.5px' },
-  logoIcon: { fontSize: '26px' },
+  logoIcon: { fontSize: '24px' },
   links: { display: 'flex', alignItems: 'center', gap: '30px' },
   link: { fontSize: '15px', fontWeight: 600, color: '#5a9ab5', textDecoration: 'none' },
   chatBtn: { 
@@ -75,10 +79,23 @@ const styles = {
   userSection: { 
     display: 'flex', 
     alignItems: 'center', 
-    gap: '20px', 
+    gap: '15px', 
     borderLeft: '1px solid #eee', 
     paddingLeft: '20px' 
   },
+  
+  // ✨ Style Premium pour le bouton Dashboard Epitech
+  dashboardLink: {
+    fontSize: '14px',
+    fontWeight: 700,
+    color: '#00C896',
+    textDecoration: 'none',
+    padding: '8px 16px',
+    borderRadius: '12px',
+    background: '#e8fbf5',
+    transition: '0.3s'
+  },
+
   profileLink: { 
     fontSize: '14px', 
     fontWeight: 700, 
