@@ -5,6 +5,7 @@ import './index.css';
 
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
+import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Offres from './pages/Offres';
@@ -88,6 +89,8 @@ function AppInner() {
         {/* Si connecté, on redirige vers l'accueil au lieu du dashboard */}
         <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login onLogin={handleLogin} />} />
         <Route path="/register" element={user ? <Navigate to="/" replace /> : <Register onLogin={handleLogin} />} />
+        
+        <Route path="/dashboard" element={user ? <Dashboard user={user} /> : <Navigate to="/login" replace />} />
         
         <Route path="/offres" element={<Offres />} />
         <Route path="/offres/:id" element={<OfferDetail />} />
