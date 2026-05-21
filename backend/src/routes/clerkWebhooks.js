@@ -44,19 +44,18 @@ router.post('/', async (req, res, next) => {
     const eventType = evt.type;
     const data = evt.data;
 
-    console.log(`📩 Événement Clerk reçu avec succès : ${eventType}`);
+    console.log(`Événement Clerk reçu avec succès : ${eventType}`);
 
     // 3. Gestion de la CRÉATION d'un utilisateur (Google, Microsoft, Apple, etc.)
     if (eventType === 'user.created') {
       const { email_addresses } = data;
       
-      // Extraction sécurisée de l'adresse email
       let email = null;
       if (email_addresses && email_addresses.length > 0) {
         email = email_addresses[0].email_address;
       }
 
-      console.log(`🚀 TENTATIVE D'AJOUT EN BDD -> Email Clerk: ${email}`);
+      console.log(`TENTATIVE D'AJOUT EN BDD -> Email Clerk: ${email}`);
 
       if (!email) {
         console.error("❌ Erreur : Impossible d'ajouter l'utilisateur, l'email est introuvable.");
@@ -66,7 +65,6 @@ router.post('/', async (req, res, next) => {
       try {
         const clerkId = data.id;
 
-        // 🔍 Éviter les doublons (au cas où l'utilisateur clique plusieurs fois)
         const [existing] = await pool.query('SELECT id FROM users WHERE clerk_id = ? OR email = ?', [clerkId, email]);
         if (existing.length > 0) {
           console.log(`⚠️ L'utilisateur ${email} existe déjà dans MySQL. Synchronisation ignorée.`);
@@ -74,8 +72,8 @@ router.post('/', async (req, res, next) => {
         }
 
         await pool.query(
-          'INSERT INTO users (clerk_id, email, role) VALUES (?, ?, ?)',
-          [clerkId, email, 'user']
+          'INSERT INTO users (clerk_id, email, password, role) VALUES (?, ?, ?, ?)',
+          [clerkId, email, 'OAUTH_EXTERNAL_ACCOUNT', 'user']
         );
 
         console.log(`✅ Utilisateur ${email} (clerk_id: ${clerkId}) inséré AVEC SUCCÈS dans MySQL !`);
@@ -85,11 +83,65 @@ router.post('/', async (req, res, next) => {
       }
     }
 
-    // 4. Gestion de la MISE À JOUR de l'utilisateur
+    // 4. Gestion de la MISE À JOUR de l'utilisateur (Modification du profil côté Client)
     if (eventType === 'user.updated') {
+      const clerkId = data.id;
       const { email_addresses } = data;
-      const email = email_addresses[0]?.email_address;
-      console.log(`🔄 MISE À JOUR EN BDD -> Nouvel Email: ${email}`);
+      
+      let email = null;
+      if (email_addresses && email_addresses.length > 0) {
+        email = email_addresses[0].email_address;
+      }
+
+      console.log(`🔄 MISE À JOUR EN BDD -> ID Clerk: ${clerkId} | Nouvel Email: ${email}`);
+
+      if (!email) {
+        console.error("❌ Erreur lors de l'update : Nouvel e-mail introuvable.");
+        return res.status(400).json({ error: "Email manquant pour la mise à jour." });
+      }
+
+      try {
+        const [result] = await pool.query(
+          'UPDATE users SET email = ? WHERE clerk_id = ?',
+          [email, clerkId]
+        );
+
+        if (result.affectedRows === 0) {
+          console.log(`⚠️ Aucun utilisateur trouvé en BDD avec le clerk_id: ${clerkId}. Tentative d'insertion à la place.`);
+          await pool.query(
+            'INSERT INTO users (clerk_id, email, password, role) VALUES (?, ?, ?, ?)',
+            [clerkId, email, 'OAUTH_EXTERNAL_ACCOUNT', 'user']
+          );
+        } else {
+          console.log(`✅ Base de données MySQL synchronisée ! Nouvel email appliqué : ${email}`);
+        }
+      } catch (dbError) {
+        console.error("❌ Erreur lors de l'UPDATE MySQL :", dbError.message);
+        return res.status(500).json({ error: "Erreur de mise à jour en base de données." });
+      }
+    }
+
+    // 🔥 5. Gestion de la SUPPRESSION de l'utilisateur
+    if (eventType === 'user.deleted') {
+      const clerkId = data.id; // Attention : quand un user est supprimé, Clerk n'envoie plus son email, uniquement son ID !
+      console.log(`🗑️ SUPPRESSION REÇUE -> Tentative de suppression du clerk_id: ${clerkId}`);
+
+      try {
+        // Suppression dans MySQL basé sur le clerk_id
+        const [result] = await pool.query(
+          'DELETE FROM users WHERE clerk_id = ?',
+          [clerkId]
+        );
+
+        if (result.affectedRows === 0) {
+          console.log(`⚠️ Aucun utilisateur trouvé dans MySQL avec le clerk_id: ${clerkId} (Peut-être déjà supprimé).`);
+        } else {
+          console.log(`🗑️ ✅ Utilisateur avec le clerk_id ${clerkId} SUPPRIMÉ AVEC SUCCÈS de MySQL !`);
+        }
+      } catch (dbError) {
+        console.error("❌ Erreur fatale lors du DELETE MySQL :", dbError.message);
+        return res.status(500).json({ error: "Erreur de suppression en base de données." });
+      }
     }
 
     // Réponse obligatoire à Clerk

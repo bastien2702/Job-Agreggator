@@ -9,11 +9,11 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Offres from './pages/Offres';
 import OfferDetail from './pages/OfferDetail';
-import Dashboard from './pages/Dashboard';
 import Admin from './pages/Admin';
 import Quiz from './pages/Quiz'
 import Chat from './pages/Chat'
 import MapView from './pages/MapView'
+import Profile from './pages/Profile';
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
@@ -26,12 +26,15 @@ function AppInner() {
   useEffect(() => {
     const savedUser = localStorage.getItem('user');
     if (savedUser) {
-      try { setUser(JSON.parse(savedUser)); } catch {}
+      try { 
+        setUser(JSON.parse(savedUser)); 
+      } catch {}
     }
   }, []);
 
   useEffect(() => {
     if (!isLoaded) return;
+
     if (isSignedIn && clerkUser) {
       const userData = {
         id: clerkUser.id,
@@ -68,21 +71,38 @@ function AppInner() {
     localStorage.removeItem('user');
   };
 
+  if (!isLoaded) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-gray-100">
+        <p className="text-lg font-semibold text-gray-600"></p>
+      </div>
+    );
+  }
+
   return (
     <>
       <Navbar user={user} onLogout={handleLogout} />
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login onLogin={handleLogin} />} />
-        <Route path="/register" element={<Register onLogin={handleLogin} />} />
+        
+        {/* Si connecté, on redirige vers l'accueil au lieu du dashboard */}
+        <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login onLogin={handleLogin} />} />
+        <Route path="/register" element={user ? <Navigate to="/" replace /> : <Register onLogin={handleLogin} />} />
+        
         <Route path="/offres" element={<Offres />} />
         <Route path="/offres/:id" element={<OfferDetail />} />
         <Route path="/sso-callback" element={<AuthenticateWithRedirectCallback />} />
-        <Route path="/dashboard" element={user ? <Dashboard user={user} /> : <Navigate to="/login" />} />
-        <Route path="/admin" element={user?.role === 'admin' ? <Admin /> : <Navigate to="/" />} />
+
+        <Route path="/profil" element={user ? <Profile /> : <Navigate to="/login" replace />} />
+        
+        {/* Route Admin sécurisée */}
+        <Route path="/admin" element={user?.role === 'admin' ? <Admin /> : <Navigate to="/" replace />} />
+        
         <Route path="/quiz" element={<Quiz onLogin={handleLogin} />} />
         <Route path="/chat" element={<Chat />} />
         <Route path="/carte" element={<MapView />} />
+        
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
   );
