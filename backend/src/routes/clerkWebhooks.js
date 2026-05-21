@@ -2,7 +2,6 @@
 const express = require('express');
 const router = express.Router();
 const { Webhook } = require('svix');
-// 🔌 On importe ton pool MySQL exactement comme dans ton auth.js
 const pool = require('../config/db'); 
 
 router.post('/', async (req, res, next) => {
@@ -14,7 +13,6 @@ router.post('/', async (req, res, next) => {
       return res.status(500).json({ error: "Le secret de webhook Clerk n'est pas configuré." });
     }
 
-    // 1. Récupération des headers Svix pour la sécurité
     const svix_id = req.headers["svix-id"];
     const svix_timestamp = req.headers["svix-timestamp"];
     const svix_signature = req.headers["svix-signature"];
@@ -24,12 +22,10 @@ router.post('/', async (req, res, next) => {
       return res.status(400).json({ error: "Headers Svix manquants." });
     }
 
-    // Le body est un Buffer grâce à express.raw() dans app.js
     const payload = req.body.toString(); 
     const wh = new Webhook(WEBHOOK_SECRET);
     let evt;
 
-    // 2. Vérification de la signature du webhook
     try {
       evt = wh.verify(payload, {
         "svix-id": svix_id,
@@ -46,7 +42,6 @@ router.post('/', async (req, res, next) => {
 
     console.log(`Événement Clerk reçu avec succès : ${eventType}`);
 
-    // 3. Gestion de la CRÉATION d'un utilisateur (Google, Microsoft, Apple, etc.)
     if (eventType === 'user.created') {
       const { email_addresses } = data;
       
@@ -83,7 +78,6 @@ router.post('/', async (req, res, next) => {
       }
     }
 
-    // 4. Gestion de la MISE À JOUR de l'utilisateur (Modification du profil côté Client)
     if (eventType === 'user.updated') {
       const clerkId = data.id;
       const { email_addresses } = data;
@@ -121,13 +115,11 @@ router.post('/', async (req, res, next) => {
       }
     }
 
-    // 🔥 5. Gestion de la SUPPRESSION de l'utilisateur
     if (eventType === 'user.deleted') {
-      const clerkId = data.id; // Attention : quand un user est supprimé, Clerk n'envoie plus son email, uniquement son ID !
+      const clerkId = data.id; 
       console.log(`🗑️ SUPPRESSION REÇUE -> Tentative de suppression du clerk_id: ${clerkId}`);
 
       try {
-        // Suppression dans MySQL basé sur le clerk_id
         const [result] = await pool.query(
           'DELETE FROM users WHERE clerk_id = ?',
           [clerkId]
@@ -144,7 +136,6 @@ router.post('/', async (req, res, next) => {
       }
     }
 
-    // Réponse obligatoire à Clerk
     return res.status(200).json({ success: true });
 
   } catch (error) {
