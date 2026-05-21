@@ -146,7 +146,7 @@ const MapView = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get('http://localhost:3000/offres?limit=500')
+    axios.get('/api/offres?limit=500')
       .then(res => setOffers(res.data.offers || []))
       .catch(() => setOffers([]))
       .finally(() => setLoading(false));

@@ -27,7 +27,7 @@ const Offres = () => {
 
   useEffect(() => {
     setLoading(true);
-    axios.get(`http://localhost:3000/offres${queryString}`)
+    axios.get(`/api/offres${queryString}`)
       .then(res => {
         setOffers(res.data.offers || []);
         setTotal(res.data.pagination?.total || 0);

@@ -83,7 +83,7 @@ const Dashboard = ({ user }) => {
 
   // Filtrage combiné (Feature Data interactive)
   const offresFiltrées = offres.filter(offre => {
-    const matchesSearch = offre.title.toLowerCase().includes(search.toLowerCase()) || 
+    const matchesSearch = offre.title.toLowerCase().includes(search.toLowerCase()) ||
                           offre.company.toLowerCase().includes(search.toLowerCase());
     const matchesContract = selectedContract === 'Tous' || offre.contract === selectedContract;
     return matchesSearch && matchesContract;
@@ -91,7 +91,7 @@ const Dashboard = ({ user }) => {
 
   return (
     <div style={styles.page}>
-      
+
       {/* 🚀 En-tête */}
       <div style={styles.header}>
         <div>
@@ -181,22 +181,22 @@ const Dashboard = ({ user }) => {
 
       {/* 🔍 SECTION INTÉGRÉE : FILTRES & FLUX RÉEL (+ OUTPUTS IA DIRECTS) */}
       <hr style={styles.separator} />
-      
+
       <div style={styles.searchSectionHeader}>
         <h2 style={styles.sectionTitle}>Explorateur d'Offres Standardisées</h2>
         <p style={styles.chartSub}>Flux d'offres synchronisés et enrichis par l'IA en temps réel</p>
       </div>
 
       <div style={styles.filterBar}>
-        <input 
-          type="text" 
-          placeholder="Filtrer par poste, mot-clé, entreprise..." 
+        <input
+          type="text"
+          placeholder="Filtrer par poste, mot-clé, entreprise..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           style={styles.searchInput}
         />
-        <select 
-          value={selectedContract} 
+        <select
+          value={selectedContract}
           onChange={(e) => setSelectedContract(e.target.value)}
           style={styles.selectInput}
         >

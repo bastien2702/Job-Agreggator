@@ -20,7 +20,7 @@ const Admin = () => {
   const fetchUsers = async () => {
     setLoading(true);
     try {
-      const res = await axios.get('http://localhost:3000/admin/users', { headers });
+      const res = await axios.get('/api/admin/users', { headers });
       setUsers(res.data.users);
     } catch (e) {
       console.error(e);
@@ -32,7 +32,7 @@ const Admin = () => {
   const fetchOffers = async () => {
     setLoading(true);
     try {
-      const res = await axios.get('http://localhost:3000/admin/offers', { headers });
+      const res = await axios.get('/api/admin/offers', { headers });
       setOffers(res.data.offers);
     } catch (e) {
       console.error(e);
@@ -43,18 +43,18 @@ const Admin = () => {
 
   const deleteUser = async (id) => {
     if (!window.confirm('Supprimer cet utilisateur ?')) return;
-    await axios.delete(`http://localhost:3000/admin/users/${id}`, { headers });
+    await axios.delete(`/api/admin/users/${id}`, { headers });
     fetchUsers();
   };
 
   const deleteOffer = async (id) => {
     if (!window.confirm('Supprimer cette offre ?')) return;
-    await axios.delete(`http://localhost:3000/admin/offers/${id}`, { headers });
+    await axios.delete(`/api/admin/offers/${id}`, { headers });
     fetchOffers();
   };
 
   const changeRole = async (id, role) => {
-    await axios.patch(`http://localhost:3000/admin/users/${id}/role`, { role }, { headers });
+    await axios.patch(`/api/admin/users/${id}/role`, { role }, { headers });
     fetchUsers();
   };
 
@@ -62,7 +62,7 @@ const Admin = () => {
     setIngesting(true);
     setIngestResult(null);
     try {
-      const res = await axios.post('http://localhost:3000/ingestion/trigger', {}, { headers });
+      const res = await axios.post('/api/ingestion/trigger', {}, { headers });
       setIngestResult(res.data);
     } catch (e) {
       setIngestResult({ error: 'Erreur lors de l\'ingestion' });

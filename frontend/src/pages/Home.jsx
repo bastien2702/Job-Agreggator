@@ -5,7 +5,7 @@ import axios from 'axios';
 import MyButton from './MyButton';
 import aero from '../images/aero.png'
 
-const categories = [
+const CATEGORY_DEFS = [
   { label: 'Développement', search: 'développeur', icon: '💻', grad: 'linear-gradient(135deg, rgba(100,220,255,0.28), rgba(50,180,255,0.18))' },
   { label: 'Design', search: 'design', icon: '🎨', grad: 'linear-gradient(135deg, rgba(200,150,255,0.28), rgba(150,100,255,0.18))' },
   { label: 'Marketing', search: 'marketing', icon: '📈', grad: 'linear-gradient(135deg, rgba(255,200,100,0.28), rgba(255,150,50,0.18))' },
@@ -13,6 +13,14 @@ const categories = [
   { label: 'IT Support', search: 'support', icon: '🖥️', grad: 'linear-gradient(135deg, rgba(100,255,180,0.28), rgba(50,220,150,0.18))' },
   { label: 'Stage', search: '', contract_type: 'Stage', icon: '🚀', grad: 'linear-gradient(135deg, rgba(255,230,100,0.28), rgba(255,200,50,0.18))' },
 ];
+
+const countForCategory = (offers, cat) => {
+  return offers.filter(o => {
+    const text = `${o.title} ${o.description}`.toLowerCase();
+    if (cat.contract_type) return o.contract_type === cat.contract_type;
+    return text.includes(cat.search.toLowerCase());
+  }).length;
+};
  
 const Home = () => {
   const navigate = useNavigate();
@@ -20,14 +28,21 @@ const Home = () => {
   const [location, setLocation] = useState('');
   const [type, setType] = useState('Tous types');
   const [offers, setOffers] = useState([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get('http://localhost:3000/offres')
-      .then(res => { setOffers(res.data.offers || []); })
-      .catch(() => { setOffers([]); })
+    axios.get('/api/offres?limit=500')
+      .then(res => {
+        setOffers(res.data.offers || []);
+        setTotal(res.data.pagination?.total || 0);
+      })
+      .catch(() => setOffers([]))
       .finally(() => setLoading(false));
   }, []);
+
+  const companies = new Set(offers.map(o => o.company).filter(Boolean)).size;
+  const categories = CATEGORY_DEFS.map(cat => ({ ...cat, count: countForCategory(offers, cat) }));
  
   const handleSearch = () => {
     const p = new URLSearchParams();
@@ -105,7 +120,11 @@ const Home = () => {
  
         {/* Stats */}
         <div style={styles.stats}>
-          {['3 500+ offres', '1 200+ entreprises', '50k+ candidats'].map((s, i) => (
+          {[
+            `${total > 0 ? total : '…'} offre${total > 1 ? 's' : ''}`,
+            `${companies > 0 ? companies : '…'} entreprise${companies > 1 ? 's' : ''}`,
+            '50k+ candidats',
+          ].map((s, i) => (
             <div key={i} style={styles.stat}>
               <span style={styles.statText}>{s}</span>
             </div>
@@ -131,7 +150,7 @@ const Home = () => {
               <div style={styles.catShine} />
               <span style={styles.catIcon}>{cat.icon}</span>
               <p style={styles.categoryLabel}>{cat.label}</p>
-              <p style={styles.categoryCount}>{cat.count}</p>
+              <p style={styles.categoryCount}>{loading ? '…' : `${cat.count} offre${cat.count > 1 ? 's' : ''}`}</p>
             </div>
           ))}
         </div>

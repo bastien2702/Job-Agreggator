@@ -33,7 +33,7 @@ const Chat = () => {
     const apiMessages = history.map(m => ({ role: m.role, content: m.content }));
 
     try {
-      const res = await axios.post('http://localhost:3000/chat/message', { messages: apiMessages });
+      const res = await axios.post('/api/chat/message', { messages: apiMessages });
       setMessages(prev => [...prev, { role: 'assistant', content: res.data.reply }]);
     } catch (err) {
       const detail = err.response?.data?.error || 'Erreur de connexion au chatbot.';

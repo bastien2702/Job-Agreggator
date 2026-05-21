@@ -48,7 +48,25 @@ router.get('/', async (req, res, next) => {
 
     const [offers] = await pool.query(query, params)
 
-    const [countResult] = await pool.query('SELECT COUNT(*) as total FROM offers')
+    let countQuery = 'SELECT COUNT(*) as total FROM offers WHERE 1=1'
+    const countParams = []
+    if (search) {
+      countQuery += ' AND (title LIKE ? OR company LIKE ? OR description LIKE ?)'
+      countParams.push(`%${search}%`, `%${search}%`, `%${search}%`)
+    }
+    if (location) {
+      countQuery += ' AND location LIKE ?'
+      countParams.push(`%${location}%`)
+    }
+    if (contract_type && contract_type !== 'Tous types') {
+      countQuery += ' AND LOWER(contract_type) = LOWER(?)'
+      countParams.push(contract_type)
+    }
+    if (date) {
+      countQuery += ' AND date >= ?'
+      countParams.push(date)
+    }
+    const [countResult] = await pool.query(countQuery, countParams)
     const total = countResult[0].total
 
     if (total === 0 && process.env.WELOVEDEVS_API_KEY) {

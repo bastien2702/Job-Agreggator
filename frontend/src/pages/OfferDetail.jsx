@@ -40,7 +40,7 @@ const OfferDetail = () => {
   const fetchOffer = async () => {
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.get(`http://localhost:3000/offres/${id}`, {
+      const res = await axios.get(`/api/offres/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setOffer(res.data.offer);

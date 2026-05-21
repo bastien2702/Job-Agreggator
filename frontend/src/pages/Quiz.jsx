@@ -86,7 +86,7 @@ const Quiz = ({ onLogin }) => {
 
       // Sync avec le backend MySQL
       if (token && email) {
-        const res = await axios.post('http://localhost:3000/users/sync', {
+        const res = await axios.post('/api/users/sync', {
           email,
           personality: selectedPersonality || 'vert',
         }, {
