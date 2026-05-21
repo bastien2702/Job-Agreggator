@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import OfferCard from '../components/OfferCard';
 import axios from 'axios';
-import MyButton from './MyButton';
 import aero from '../images/aero.png'
 
 const CATEGORY_DEFS = [
@@ -178,7 +177,6 @@ const Home = () => {
       </div>
         <footer >
           
-              <MyButton />
         
         </footer>
 
