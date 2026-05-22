@@ -5,6 +5,8 @@ const app = express()
 
 const { globalLimiter } = require('./middlewares/Spam')
 
+app.set('trust proxy', 1)
+
 app.use(cors({
   origin: '*',
   credentials: true

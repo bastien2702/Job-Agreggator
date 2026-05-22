@@ -6,7 +6,7 @@ router.get('/', async (req, res, next) => {
   try {
     const { location, contract_type, search, page = 1, limit = 20 } = req.query
 
-    let query = 'SELECT id, title, company, location, contract_type, salary, description, relevance_score as relevanceScore, ai_category as aiCategory, ai_summary as aiSummary, created_at FROM offers WHERE 1=1'
+    let query = 'SELECT id, title, company, location, contract_type, salary, description, created_at FROM offers WHERE 1=1'
     const params = []
 
     if (search) {
@@ -43,10 +43,6 @@ router.get('/', async (req, res, next) => {
     if (contract_type && contract_type !== 'Tous types') {
       countQuery += ' AND LOWER(contract_type) = LOWER(?)'
       countParams.push(contract_type)
-    }
-    if (date) {
-      countQuery += ' AND date >= ?'
-      countParams.push(date)
     }
     const [countResult] = await pool.query(countQuery, countParams)
     const total = countResult[0].total
