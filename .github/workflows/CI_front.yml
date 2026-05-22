@@ -4,9 +4,9 @@ name: Audit Global
 
 on:
   push:
-    branches: [ "main", "develop", "CI-backend", "Test" ]
+    branches: [ "main", "develop", "CI-backend", "Test", "Cyber-V1" ]
   pull_request:
-    branches: [ "main", "develop", "CI-backend", "Test" ]
+    branches: [ "main", "develop", "CI-backend", "Test", "Cyber-V1" ]
 
 jobs:
   backend-security:
@@ -54,3 +54,6 @@ jobs:
 
       - name: Audit Front
         run: npm audit --audit-level=high
+
+      - name: Lancer les Test
+        run: npm test
