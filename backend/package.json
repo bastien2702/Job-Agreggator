@@ -5,7 +5,6 @@
   "main": "index.js",
   "scripts": {
     "test": "jest --coverage"
-
   },
   "repository": {
     "type": "git",
@@ -19,7 +18,7 @@
   },
   "homepage": "https://github.com/EpitechBachelorPromo2028/B-YEP-200-MAR-2-1-jobaggregator-4#readme",
   "dependencies": {
-    "@clerk/backend": "^3.4.7",
+    "@clerk/backend": "^0.29.3",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
@@ -31,5 +30,9 @@
   },
   "devDependencies": {
     "jest": "^30.4.2"
+  },
+  "overrides": {
+    "js-cookie": "^3.0.6",
+    "ip address": "^9.1.0"
   }
 }
