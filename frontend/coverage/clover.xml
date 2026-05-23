@@ -1,15 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<coverage generated="1779574605258" clover="3.2.0">
-  <project timestamp="1779574605258" name="All files">
-    <metrics statements="6" coveredstatements="6" conditionals="0" coveredconditionals="0" methods="3" coveredmethods="3" elements="9" coveredelements="9" complexity="0" loc="6" ncloc="6" packages="1" files="1" classes="1"/>
-    <file name="OfferCard.jsx" path="/home/aymeric/B-YEP-200-MAR-2-1-jobaggregator-4/frontend/src/components/OfferCard.jsx">
+<coverage generated="1779575078112" clover="3.2.0">
+  <project timestamp="1779575078112" name="All files">
+    <metrics statements="15" coveredstatements="15" conditionals="2" coveredconditionals="2" methods="7" coveredmethods="7" elements="24" coveredelements="24" complexity="0" loc="15" ncloc="15" packages="2" files="2" classes="2"/>
+    <package name="src">
+      <metrics statements="9" coveredstatements="9" conditionals="2" coveredconditionals="2" methods="4" coveredmethods="4"/>
+      <file name="api.js" path="/home/aymeric/B-YEP-200-MAR-2-1-jobaggregator-4/frontend/src/api.js">
+        <metrics statements="9" coveredstatements="9" conditionals="2" coveredconditionals="2" methods="4" coveredmethods="4"/>
+        <line num="3" count="1" type="stmt"/>
+        <line num="7" count="1" type="stmt"/>
+        <line num="8" count="2" type="stmt"/>
+        <line num="9" count="2" type="cond" truecount="2" falsecount="0"/>
+        <line num="10" count="1" type="stmt"/>
+        <line num="12" count="2" type="stmt"/>
+        <line num="15" count="1" type="stmt"/>
+        <line num="16" count="1" type="stmt"/>
+        <line num="17" count="1" type="stmt"/>
+      </file>
+    </package>
+    <package name="src.components">
       <metrics statements="6" coveredstatements="6" conditionals="0" coveredconditionals="0" methods="3" coveredmethods="3"/>
-      <line num="4" count="1" type="stmt"/>
-      <line num="5" count="14" type="stmt"/>
-      <line num="7" count="14" type="stmt"/>
-      <line num="8" count="3" type="stmt"/>
-      <line num="17" count="35" type="stmt"/>
-      <line num="24" count="1" type="stmt"/>
-    </file>
+      <file name="OfferCard.jsx" path="/home/aymeric/B-YEP-200-MAR-2-1-jobaggregator-4/frontend/src/components/OfferCard.jsx">
+        <metrics statements="6" coveredstatements="6" conditionals="0" coveredconditionals="0" methods="3" coveredmethods="3"/>
+        <line num="4" count="1" type="stmt"/>
+        <line num="5" count="14" type="stmt"/>
+        <line num="7" count="14" type="stmt"/>
+        <line num="8" count="3" type="stmt"/>
+        <line num="17" count="35" type="stmt"/>
+        <line num="24" count="1" type="stmt"/>
+      </file>
+    </package>
   </project>
 </coverage>
