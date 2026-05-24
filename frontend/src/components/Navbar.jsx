@@ -13,6 +13,7 @@ const Navbar = ({ user, onLogout }) => {
         <div style={styles.links}>
           <Link to="/offres" style={styles.link}>Explore</Link>
           <Link to="/carte" style={styles.link}>🗺️ Carte</Link>
+          <Link to="/cv-bot" style={styles.cvBtn}>📄 Bot CV</Link>
           <Link to="/chat" style={styles.chatBtn}>💬 JobBot</Link>
           
           {user ? (
@@ -66,13 +67,23 @@ const styles = {
   logoIcon: { fontSize: '24px' },
   links: { display: 'flex', alignItems: 'center', gap: '30px' },
   link: { fontSize: '15px', fontWeight: 600, color: '#5a9ab5', textDecoration: 'none' },
-  chatBtn: { 
-    background: '#00AADD', 
-    color: 'white', 
-    padding: '8px 20px', 
-    borderRadius: '50px', 
-    fontSize: '14px', 
-    fontWeight: 700, 
+  cvBtn: {
+    background: 'rgba(138,79,255,0.12)',
+    color: '#8A4FFF',
+    border: '1px solid rgba(138,79,255,0.3)',
+    padding: '8px 16px',
+    borderRadius: '50px',
+    fontSize: '14px',
+    fontWeight: 700,
+    textDecoration: 'none',
+  },
+  chatBtn: {
+    background: '#00AADD',
+    color: 'white',
+    padding: '8px 20px',
+    borderRadius: '50px',
+    fontSize: '14px',
+    fontWeight: 700,
     textDecoration: 'none',
     boxShadow: '0 4px 15px rgba(0,170,221,0.2)'
   },

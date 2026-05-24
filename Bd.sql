@@ -19,5 +19,27 @@ CREATE TABLE IF NOT EXISTS offers (
   salary VARCHAR(100),
   description TEXT,
   source VARCHAR(100) DEFAULT 'welovedevs',
+  ai_category VARCHAR(100) DEFAULT 'Opérations Aéro',
+  relevance_score INT DEFAULT 70,
+  ai_summary TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Migration pour bases existantes
+DROP PROCEDURE IF EXISTS add_column_if_not_exists;
+DELIMITER //
+CREATE PROCEDURE add_column_if_not_exists()
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'job_aggregator' AND TABLE_NAME = 'offers' AND COLUMN_NAME = 'ai_category') THEN
+    ALTER TABLE offers ADD COLUMN ai_category VARCHAR(100) DEFAULT 'Opérations Aéro';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'job_aggregator' AND TABLE_NAME = 'offers' AND COLUMN_NAME = 'relevance_score') THEN
+    ALTER TABLE offers ADD COLUMN relevance_score INT DEFAULT 70;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'job_aggregator' AND TABLE_NAME = 'offers' AND COLUMN_NAME = 'ai_summary') THEN
+    ALTER TABLE offers ADD COLUMN ai_summary TEXT;
+  END IF;
+END //
+DELIMITER ;
+CALL add_column_if_not_exists();
+DROP PROCEDURE IF EXISTS add_column_if_not_exists;

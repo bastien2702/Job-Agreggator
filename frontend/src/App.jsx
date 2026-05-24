@@ -15,6 +15,7 @@ import Quiz from './pages/Quiz'
 import Chat from './pages/Chat'
 import MapView from './pages/MapView'
 import Profile from './pages/Profile';
+import CVBot from './pages/CVBot';
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
@@ -102,6 +103,7 @@ function AppInner() {
         <Route path="/quiz" element={<Quiz onLogin={handleLogin} />} />
         <Route path="/chat" element={<Chat />} />
         <Route path="/carte" element={<MapView />} />
+        <Route path="/cv-bot" element={<CVBot />} />
         
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
