@@ -1,5 +1,9 @@
 const express = require('express')
 const router = express.Router()
+const multer = require('multer')
+const pdfParse = require('pdf-parse')
+
+const upload = multer({ storage: multer.memoryStorage() })
 
 const HARD_SKILLS = {
   // Langages
@@ -136,12 +140,7 @@ function detectCategory(hardSkills) {
   return 'Opérations Aéro'
 }
 
-router.post('/analyze', (req, res) => {
-  const { text } = req.body
-  if (!text || text.trim().length < 20) {
-    return res.status(400).json({ error: 'CV trop court ou vide' })
-  }
-
+function analyzeText(text, res) {
   const { corrected, corrections } = applyCorrections(text)
   const { hard, soft } = extractSkills(corrected)
   const category = detectCategory(hard)
@@ -168,6 +167,30 @@ router.post('/analyze', (req, res) => {
     suggestions,
     score: Math.min(100, 40 + hard.length * 5 + soft.length * 4 + (corrections.length === 0 ? 5 : 0)),
   })
+}
+
+router.post('/analyze', (req, res) => {
+  const { text } = req.body
+  if (!text || text.trim().length < 20) {
+    return res.status(400).json({ error: 'CV trop court ou vide' })
+  }
+  return analyzeText(text, res)
+})
+
+router.post('/analyze-pdf', upload.single('cv'), async (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: 'Fichier PDF manquant' })
+  }
+  try {
+    const data = await pdfParse(req.file.buffer)
+    const text = data.text
+    if (!text || text.trim().length < 20) {
+      return res.status(400).json({ error: 'Le PDF semble vide ou illisible' })
+    }
+    return analyzeText(text, res)
+  } catch (err) {
+    return res.status(400).json({ error: 'Impossible de lire le fichier PDF' })
+  }
 })
 
 module.exports = router

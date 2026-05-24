@@ -13,34 +13,40 @@ const HARD_SKILL_COLORS = ['#00AADD', '#8A4FFF', '#00C896', '#FFB800', '#FF6B6B'
 const SOFT_SKILL_COLORS = ['#F39C12', '#9B59B6', '#27AE60', '#E67E22', '#2ECC71', '#8E44AD', '#16A085', '#D35400'];
 
 const CVBot = () => {
-  const [text, setText] = useState('');
+  const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
+  const [dragging, setDragging] = useState(false);
   const fileRef = useRef();
 
-  const handleFile = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
-      const reader = new FileReader();
-      reader.onload = (ev) => setText(ev.target.result);
-      reader.readAsText(file);
-    } else {
-      setError('Seuls les fichiers .txt sont supportés pour l\'import automatique. Colle le texte de ton CV directement.');
+  const handleFile = (selected) => {
+    if (!selected) return;
+    if (selected.type !== 'application/pdf' && !selected.name.endsWith('.pdf')) {
+      setError('Seuls les fichiers PDF sont acceptés.');
+      return;
     }
+    setError('');
+    setResult(null);
+    setFile(selected);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setDragging(false);
+    const dropped = e.dataTransfer.files[0];
+    handleFile(dropped);
   };
 
   const analyze = async () => {
-    if (text.trim().length < 20) {
-      setError('Le texte du CV est trop court.');
-      return;
-    }
+    if (!file) return;
     setError('');
     setLoading(true);
     setResult(null);
     try {
-      const res = await axios.post('/api/cv/analyze', { text });
+      const form = new FormData();
+      form.append('cv', file);
+      const res = await axios.post('/api/cv/analyze-pdf', form);
       setResult(res.data);
     } catch (err) {
       setError(err.response?.data?.error || 'Erreur lors de l\'analyse. Vérifie que le backend est démarré.');
@@ -62,43 +68,61 @@ const CVBot = () => {
         <header style={styles.header}>
           <h1 style={styles.title}>Bot CV</h1>
           <p style={styles.subtitle}>
-            Colle le texte de ton CV ci-dessous. L'IA analyse tes compétences, corrige les erreurs et te donne un score avec des conseils.
+            Importe ton CV en PDF. L'IA analyse tes compétences, corrige les erreurs et te donne un score avec des conseils.
           </p>
         </header>
 
-        {/* Zone de saisie */}
+        {/* Zone d'upload PDF */}
         <div style={styles.inputCard}>
-          <div style={styles.inputHeader}>
-            <span style={styles.inputLabel}>Ton CV en texte</span>
-            <div style={styles.inputActions}>
-              <button style={styles.uploadBtn} onClick={() => fileRef.current.click()}>
-                📂 Importer .txt
-              </button>
-              <input ref={fileRef} type="file" accept=".txt,text/plain" style={{ display: 'none' }} onChange={handleFile} />
-              {text && (
-                <button style={styles.clearBtn} onClick={() => { setText(''); setResult(null); }}>
-                  ✕ Effacer
-                </button>
-              )}
-            </div>
+          <div
+            style={{
+              ...styles.dropZone,
+              borderColor: dragging ? '#00AADD' : file ? '#00C896' : 'rgba(0,170,221,0.35)',
+              background: dragging ? 'rgba(0,170,221,0.06)' : file ? 'rgba(0,200,150,0.04)' : 'rgba(255,255,255,0.5)',
+            }}
+            onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={handleDrop}
+            onClick={() => fileRef.current.click()}
+          >
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".pdf,application/pdf"
+              style={{ display: 'none' }}
+              onChange={(e) => handleFile(e.target.files[0])}
+            />
+            {file ? (
+              <>
+                <div style={styles.dropIcon}>✅</div>
+                <div style={styles.dropFilename}>{file.name}</div>
+                <div style={styles.dropHint}>Cliquer pour changer de fichier</div>
+              </>
+            ) : (
+              <>
+                <div style={styles.dropIcon}>📄</div>
+                <div style={styles.dropTitle}>Glisse ton CV PDF ici</div>
+                <div style={styles.dropHint}>ou clique pour sélectionner un fichier .pdf</div>
+              </>
+            )}
           </div>
-          <textarea
-            style={styles.textarea}
-            placeholder={`Colle ici le contenu de ton CV...\n\nExemple :\nDéveloppeur Full Stack React / Node.js\n3 ans d'expérience, travail en équipe, autonome\nMaîtrise de Docker, PostgreSQL, Python...`}
-            value={text}
-            onChange={e => setText(e.target.value)}
-          />
+
+          {error && <div style={styles.errorBox}>{error}</div>}
+
           <div style={styles.inputFooter}>
-            <span style={styles.charCount}>{text.length} caractères</span>
+            {file && !loading && (
+              <button style={styles.clearBtn} onClick={() => { setFile(null); setResult(null); }}>
+                ✕ Supprimer
+              </button>
+            )}
             <button
-              style={{ ...styles.analyzeBtn, opacity: loading || text.length < 20 ? 0.6 : 1 }}
+              style={{ ...styles.analyzeBtn, opacity: loading || !file ? 0.6 : 1, marginLeft: 'auto' }}
               onClick={analyze}
-              disabled={loading || text.length < 20}
+              disabled={loading || !file}
             >
               {loading ? '⏳ Analyse en cours...' : '🔍 Analyser mon CV'}
             </button>
           </div>
-          {error && <div style={styles.errorBox}>{error}</div>}
         </div>
 
         {/* Résultats */}
@@ -227,14 +251,21 @@ const styles = {
   title: { fontSize: 32, fontWeight: 900, color: '#1a5a7a', marginBottom: 10, fontFamily: 'Varela Round, sans-serif' },
   subtitle: { fontSize: 16, color: '#5a9ab5', lineHeight: 1.6 },
   inputCard: { background: 'rgba(255,255,255,0.82)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', border: '1px solid rgba(255,255,255,0.9)', borderRadius: 24, padding: 28, boxShadow: '0 8px 32px rgba(0,150,220,0.08)', marginBottom: 28 },
-  inputHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, flexWrap: 'wrap', gap: 8 },
-  inputLabel: { fontSize: 14, fontWeight: 800, color: '#1a3a4a' },
-  inputActions: { display: 'flex', gap: 8 },
-  uploadBtn: { background: 'rgba(0,170,221,0.1)', border: '1px solid rgba(0,170,221,0.3)', borderRadius: 10, padding: '7px 14px', fontSize: 13, fontWeight: 700, color: '#00AADD', cursor: 'pointer', fontFamily: 'Nunito, sans-serif' },
+  dropZone: {
+    border: '2px dashed',
+    borderRadius: 18,
+    padding: '40px 24px',
+    textAlign: 'center',
+    cursor: 'pointer',
+    transition: 'all 0.2s',
+    marginBottom: 18,
+  },
+  dropIcon: { fontSize: 42, marginBottom: 10 },
+  dropTitle: { fontSize: 16, fontWeight: 800, color: '#1a3a4a', marginBottom: 6 },
+  dropFilename: { fontSize: 15, fontWeight: 800, color: '#00C896', marginBottom: 4 },
+  dropHint: { fontSize: 13, color: '#718096' },
+  inputFooter: { display: 'flex', alignItems: 'center', marginTop: 4 },
   clearBtn: { background: 'rgba(255,100,100,0.1)', border: '1px solid rgba(255,100,100,0.3)', borderRadius: 10, padding: '7px 12px', fontSize: 13, fontWeight: 700, color: '#cc4444', cursor: 'pointer', fontFamily: 'Nunito, sans-serif' },
-  textarea: { width: '100%', minHeight: 240, border: '1px solid rgba(180,220,240,0.5)', borderRadius: 16, padding: '16px', fontSize: 14, color: '#1a3a4a', background: 'rgba(255,255,255,0.7)', outline: 'none', fontFamily: 'Nunito, sans-serif', fontWeight: 500, resize: 'vertical', lineHeight: 1.6, boxSizing: 'border-box' },
-  inputFooter: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 },
-  charCount: { fontSize: 12, color: '#a0aec0', fontWeight: 600 },
   analyzeBtn: { background: 'linear-gradient(135deg, #00AADD, #8A4FFF)', border: 'none', borderRadius: 14, padding: '12px 28px', fontSize: 15, fontWeight: 800, color: 'white', cursor: 'pointer', fontFamily: 'Nunito, sans-serif', boxShadow: '0 4px 16px rgba(0,150,220,0.25)' },
   errorBox: { marginTop: 12, background: 'rgba(255,100,100,0.1)', border: '1px solid rgba(255,100,100,0.3)', borderRadius: 12, padding: '10px 14px', fontSize: 13, color: '#cc4444', fontWeight: 700 },
   results: { display: 'flex', flexDirection: 'column', gap: 20 },
