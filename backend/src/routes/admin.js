@@ -26,12 +26,12 @@ router.delete('/users/:id', authMiddleware, adminMiddleware, async (req, res, ne
   try {
     const { id } = req.params
 
-    const [result] = await pool.query(
+    const [existing] = await pool.query(
       'SELECT id FROM users WHERE id = ?', [id]
     )
 
     if (existing.length === 0) {
-        return res.status(404).json({ error: 'Utilisateur introuvable' })
+      return res.status(404).json({ error: 'Utilisateur introuvable' })
     }
 
     await pool.query('DELETE FROM users WHERE id = ?', [id])
