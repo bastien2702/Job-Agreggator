@@ -2,6 +2,7 @@ require('dotenv').config()
 const express = require('express')
 const cors = require('cors')
 const app = express()
+const helmet = require('helmet')
 
 const { globalLimiter } = require('./middlewares/Spam')
 
@@ -14,6 +15,7 @@ app.use('/webhooks/clerk', express.raw({ type: 'application/json' }), require('.
 
 app.use(express.json())
 app.use(globalLimiter)
+app.use(helmet())
 
 app.use('/offres', require('./routes/offres'))
 app.use('/admin', require('./routes/admin'))
