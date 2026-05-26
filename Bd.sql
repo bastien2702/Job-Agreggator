@@ -19,5 +19,8 @@ CREATE TABLE IF NOT EXISTS offers (
   salary VARCHAR(100),
   description TEXT,
   source VARCHAR(100) DEFAULT 'welovedevs',
+  ai_category VARCHAR(100) DEFAULT 'Operations Aero',
+  relevance_score INT DEFAULT 70,
+  ai_summary TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

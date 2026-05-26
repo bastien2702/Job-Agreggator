@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 
 const SUGGESTIONS = [
   'Comment préparer un entretien ?',
@@ -14,7 +15,10 @@ const Chat = () => {
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [chatOffers, setChatOffers] = useState([]);
   const bottomRef = useRef(null);
+  const fileRef = useRef(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -29,17 +33,39 @@ const Chat = () => {
     setMessages(history);
     setInput('');
     setLoading(true);
+    setChatOffers([]);
 
     const apiMessages = history.map(m => ({ role: m.role, content: m.content }));
 
     try {
       const res = await axios.post('/api/chat/message', { messages: apiMessages });
       setMessages(prev => [...prev, { role: 'assistant', content: res.data.reply }]);
+      if (res.data.offers && res.data.offers.length > 0) {
+        setChatOffers(res.data.offers);
+      }
     } catch (err) {
       const detail = err.response?.data?.error || 'Erreur de connexion au chatbot.';
       setMessages(prev => [...prev, { role: 'assistant', content: `⚠️ ${detail}` }]);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCV = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const form = new FormData();
+    form.append('cv', file);
+    setMessages(prev => [...prev, { role: 'user', content: 'Analyse de ton CV en cours...' }]);
+    setLoading(true);
+    try {
+      const res = await axios.post('/api/chat/analyze-cv', form);
+      setMessages(prev => [...prev, { role: 'assistant', content: res.data.analysis }]);
+    } catch (err) {
+      setMessages(prev => [...prev, { role: 'assistant', content: '⚠️ Erreur lors de l\'analyse du CV.' }]);
+    } finally {
+      setLoading(false);
+      e.target.value = '';
     }
   };
 
@@ -49,7 +75,6 @@ const Chat = () => {
 
   return (
     <div style={styles.page}>
-      {/* Background layers */}
       <div style={styles.bg} />
       <div style={styles.bgLayer} />
 
@@ -92,6 +117,26 @@ const Chat = () => {
             </div>
           )}
 
+          {/* Cartes d'offres RAG */}
+          {chatOffers.length > 0 && (
+            <div style={styles.offersGrid}>
+              {chatOffers.map((offre) => (
+                <div key={offre.id} style={styles.offerCard}>
+                  <div style={styles.offerTitle}>{offre.title}</div>
+                  <div style={styles.offerMeta}>{offre.company}</div>
+                  <div style={styles.offerMeta}>{offre.location}</div>
+                  <div style={styles.offerContract}>{offre.contract_type}</div>
+                  <button
+                    style={styles.offerBtn}
+                    onClick={() => navigate('/offres/' + offre.id)}
+                  >
+                    Voir l'offre
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div ref={bottomRef} />
         </div>
 
@@ -107,7 +152,22 @@ const Chat = () => {
         )}
 
         {/* Input bar */}
+        <input
+          type="file"
+          accept=".pdf"
+          style={{ display: 'none' }}
+          ref={fileRef}
+          onChange={handleCV}
+        />
         <div style={styles.inputBar}>
+          <button
+            style={styles.cvBtn}
+            onClick={() => fileRef.current.click()}
+            disabled={loading}
+            title="Analyser mon CV"
+          >
+            CV
+          </button>
           <input
             style={styles.input}
             placeholder="Écris un message..."
@@ -269,6 +329,52 @@ const styles = {
     background: '#5a9ab5',
     animation: 'bounce 1.2s infinite',
   },
+  offersGrid: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: 10,
+    marginTop: 8,
+    marginBottom: 8,
+  },
+  offerCard: {
+    background: 'linear-gradient(160deg, rgba(255,255,255,0.95), rgba(200,242,255,0.8))',
+    border: '1px solid rgba(0,170,220,0.2)',
+    borderRadius: 14,
+    padding: '12px 14px',
+    minWidth: 180,
+    flex: '1 1 180px',
+    boxShadow: '0 4px 12px rgba(0,150,220,0.1)',
+  },
+  offerTitle: {
+    fontSize: 13,
+    fontWeight: 800,
+    color: '#0d3a52',
+    marginBottom: 4,
+  },
+  offerMeta: {
+    fontSize: 12,
+    color: '#4a7a9a',
+    marginBottom: 2,
+  },
+  offerContract: {
+    fontSize: 11,
+    fontWeight: 700,
+    color: '#00AA88',
+    marginTop: 4,
+    marginBottom: 8,
+    textTransform: 'uppercase',
+  },
+  offerBtn: {
+    background: 'linear-gradient(135deg, #00AADD, #00CC88)',
+    border: 'none',
+    borderRadius: 20,
+    color: 'white',
+    padding: '6px 14px',
+    fontSize: 12,
+    fontWeight: 700,
+    cursor: 'pointer',
+    width: '100%',
+  },
   suggestions: {
     display: 'flex',
     flexWrap: 'wrap',
@@ -297,6 +403,20 @@ const styles = {
     background: 'linear-gradient(135deg, rgba(255,255,255,0.8), rgba(200,242,255,0.65))',
     borderTop: '1px solid rgba(255,255,255,0.7)',
     flexShrink: 0,
+  },
+  cvBtn: {
+    height: 44,
+    borderRadius: 22,
+    background: 'linear-gradient(135deg, #FF8C42, #FF5F6D)',
+    border: 'none',
+    color: 'white',
+    fontSize: 12,
+    fontWeight: 800,
+    cursor: 'pointer',
+    padding: '0 14px',
+    boxShadow: '0 4px 14px rgba(255,100,80,0.3)',
+    flexShrink: 0,
+    letterSpacing: 1,
   },
   input: {
     flex: 1,
