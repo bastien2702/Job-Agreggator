@@ -62,7 +62,6 @@ const Offres = () => {
 
   return (
     <div style={styles.page}>
-      {/* Filtre */}
       <div style={styles.filterBar}>
         <input
           style={styles.input}
@@ -91,13 +90,13 @@ const Offres = () => {
         )}
       </div>
 
-      {/* Titre + compteur */}
+
       <div style={styles.header}>
         <h1 style={styles.title}>{pageTitle}</h1>
         {!loading && <span style={styles.count}>{total} offre{total > 1 ? 's' : ''}</span>}
       </div>
 
-      {/* Tags filtres actifs */}
+
       {(activeSearch || activeContract) && (
         <div style={styles.activeTags}>
           {activeSearch && <span style={styles.tag}>🔍 {activeSearch}</span>}
@@ -105,7 +104,7 @@ const Offres = () => {
         </div>
       )}
 
-      {/* Offres */}
+
       {loading ? (
         <p style={styles.msg}>Chargement des offres...</p>
       ) : offers.length === 0 ? (

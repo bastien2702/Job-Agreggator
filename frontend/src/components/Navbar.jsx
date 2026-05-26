@@ -1,4 +1,3 @@
-// frontend/src/components/Navbar.jsx
 import React from 'react';
 import { Link } from 'react-router-dom';
 
@@ -18,7 +17,6 @@ const Navbar = ({ user, onLogout }) => {
           
           {user ? (
             <div style={styles.userSection}>
-              {/* ✨ Texte nettoyé : Uniquement "Mon Profil" */}
               <Link to="/profil" style={styles.profileLink}>
                 👤 Mon Profil
               </Link>

@@ -1,9 +1,9 @@
 import axios from 'axios';
 import api, { fetchOffers, login, register } from './api';
 
-// ── 1. Le Mock d'Axios (Version Définitive) ──────────────────────────────────
+
 jest.mock('axios', () => {
-  let capturedCallback; // On cache la variable À L'INTÉRIEUR du mock
+  let capturedCallback; 
   
   const mockInstance = {
     get: jest.fn(),
@@ -11,12 +11,11 @@ jest.mock('axios', () => {
     interceptors: {
       request: {
         use: jest.fn((callback) => {
-          capturedCallback = callback; // On capture la fonction ici
+          capturedCallback = callback; 
         })
       }
     },
-    // On crée une fausse méthode "secrète" juste pour notre test
-    // afin de pouvoir récupérer la fonction quand on en a besoin.
+
     __getInterceptorCallback: () => capturedCallback
   };
   
@@ -32,7 +31,6 @@ describe('Configuration Axios et Requêtes API', () => {
     localStorage.clear();
   });
 
-  // ── 2. Tests des appels API ──────────────────────────────────────────────────
   describe('Endpoints', () => {
     it('fetchOffers doit faire un GET sur /offres', async () => {
       await fetchOffers();
@@ -53,12 +51,10 @@ describe('Configuration Axios et Requêtes API', () => {
     });
   });
 
-  // ── 3. Tests de l'intercepteur (Le système d'authentification) ─────────────
   describe('Intercepteur de requêtes (Token)', () => {
     it('doit ajouter le token dans les headers s\'il y en a un dans le localStorage', () => {
       Storage.prototype.getItem = jest.fn(() => 'mon-super-token-secret');
       
-      // On récupère notre fonction via la porte dérobée créée dans le mock !
       const interceptorCallback = api.__getInterceptorCallback();
       
       const config = { headers: {} };

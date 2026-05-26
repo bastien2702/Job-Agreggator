@@ -68,7 +68,7 @@ const Register = ({ onLogin }) => {
 
         {error && <div style={styles.error}>{error}</div>}
 
-        {/* Boutons sociaux */}
+
         <div style={styles.socialBtns}>
           <button style={styles.googleBtn} onClick={() => handleSocialSignUp('oauth_google')}>
             <img src="https://www.google.com/favicon.ico" width="18" height="18" alt="Google" />

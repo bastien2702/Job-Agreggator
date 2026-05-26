@@ -21,11 +21,11 @@
   box-sizing: border-box;
 }
 
-/* Remplace le body dans ton index.css par celui-ci */
+
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #a8ffed; /* Couleur de base */
+  background-color: #a8ffed; 
   background-image: 
     radial-gradient(at 0% 0%, hsla(197,100%,74%,1) 0, transparent 50%), 
     radial-gradient(at 50% 0%, hsla(145,100%,84%,1) 0, transparent 50%), 
@@ -36,7 +36,7 @@ body {
   background-attachment: fixed;
 }
 
-/* Nuages décoratifs */
+
 body::before {
   content: '';
   position: fixed;
@@ -88,7 +88,7 @@ input, select {
   border: none;
 }
 
-/* Glassmorphism card */
+
 .glass {
   background: var(--glass-bg);
   backdrop-filter: blur(16px);
@@ -97,7 +97,7 @@ input, select {
   box-shadow: var(--glass-shadow);
 }
 
-/* Aqua button style */
+
 .aqua-btn {
   background: linear-gradient(180deg, 
     rgba(255,255,255,0.5) 0%, 
@@ -122,7 +122,7 @@ input, select {
   transform: translateY(-1px);
 }
 
-/* Scrollbar */
+
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -133,7 +133,7 @@ input, select {
   background: rgba(100,200,255,0.5);
   border-radius: 4px;
 }
-/* Animations globales pour tous les boutons */
+
 button, a {
   transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
@@ -146,7 +146,6 @@ button:active {
   transform: translateY(1px) scale(0.97);
 }
 
-/* Effet ripple au clic */
 button {
   position: relative;
   overflow: hidden;
@@ -172,7 +171,6 @@ button:active::after {
   opacity: 0;
 }
 
-/* Animation d'entrée des cards */
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -184,43 +182,38 @@ button:active::after {
   }
 }
 
-/* Links hover */
 a:hover {
   opacity: 0.8;
 }
 
-/* Input focus */
 input:focus, select:focus {
   box-shadow: 0 0 0 3px rgba(0,180,255,0.2), 0 2px 8px rgba(0,150,220,0.1) !important;
   border-color: rgba(0,180,255,0.4) !important;
   transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-/* Navbar links */
 nav a:hover {
   color: #0099CC !important;
   opacity: 1;
   transform: translateY(-1px);
 }
 
-/* Cards hover */
+
 @keyframes cardHover {
   to { transform: translateY(-4px); }
 }
 
-/* Bounce animation pour les badges */
+
 @keyframes bounce {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.15); }
 }
 
-/* Animation logo */
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-3px); }
 }
 
-/* Bouton rechercher pulse */
 @keyframes pulse {
   0% { box-shadow: 0 4px 16px rgba(0,150,220,0.25); }
   50% { box-shadow: 0 4px 24px rgba(0,150,220,0.45); }
@@ -231,7 +224,6 @@ nav a:hover {
   animation: pulse 2s infinite;
 }
 
-/* Page load animation */
 @keyframes pageLoad {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }

@@ -4,14 +4,13 @@ import '@testing-library/jest-dom'
 import { MemoryRouter } from 'react-router-dom'
 import OfferCard from './OfferCard'
 
-// ── Mock useNavigate ──────────────────────────────────────────────────────────
+
 const mockNavigate = jest.fn()
 jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useNavigate: () => mockNavigate,
 }))
 
-// ── Données de test ───────────────────────────────────────────────────────────
 const mockOffer = {
   id: 42,
   title: 'Dev Full Stack React/Node',
@@ -29,10 +28,8 @@ const renderCard = (offer = mockOffer) =>
     </MemoryRouter>
   )
 
-// ─────────────────────────────────────────────────────────────────────────────
 beforeEach(() => mockNavigate.mockClear())
 
-// ── Rendu ─────────────────────────────────────────────────────────────────────
 describe('rendu', () => {
   it('affiche le titre de l\'offre', () => {
     renderCard()
@@ -55,11 +52,9 @@ describe('rendu', () => {
   })
 })
 
-// ── Tags ──────────────────────────────────────────────────────────────────────
 describe('tags', () => {
   it('affiche au maximum 3 tags même si l\'offre en a plus', () => {
-    renderCard() // mockOffer a 5 tags, slice(0,3) → React, Node.js, PostgreSQL
-    // On cherche uniquement dans les spans de tags (pas le titre h3)
+    renderCard() 
     const tags = screen.getAllByText(/React|Node\.js|PostgreSQL|Docker|AWS/).filter(
       el => el.tagName === 'SPAN'
     )
@@ -76,7 +71,7 @@ describe('tags', () => {
 
   it('n\'affiche aucun tag si tags est undefined', () => {
     renderCard({ ...mockOffer, tags: undefined })
-    // La div tags doit être vide : aucun span de tag rendu
+    
     const tagSpans = document.querySelectorAll('span[style*="border-radius: 6px"]')
     expect(tagSpans).toHaveLength(0)
   })
@@ -88,7 +83,7 @@ describe('tags', () => {
   })
 })
 
-// ── Navigation ────────────────────────────────────────────────────────────────
+
 describe('navigation', () => {
   it('navigue vers /offres/:id au clic sur la carte', () => {
     renderCard()
@@ -109,7 +104,7 @@ describe('navigation', () => {
   })
 })
 
-// ── Valeurs manquantes ────────────────────────────────────────────────────────
+
 describe('valeurs manquantes', () => {
   it('rend sans crash si salary est absent', () => {
     renderCard({ ...mockOffer, salary: undefined })
