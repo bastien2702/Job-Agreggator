@@ -6,6 +6,8 @@ const helmet = require('helmet')
 
 const { globalLimiter } = require('./middlewares/Spam')
 
+app.set('trust proxy', 1)
+
 app.use(cors({
   origin: '*',
   credentials: true
@@ -21,6 +23,7 @@ app.use('/offres', require('./routes/offres'))
 app.use('/admin', require('./routes/admin'))
 app.use('/ingestion', require('./routes/importer'))
 app.use('/chat', require('./routes/chat'))
+app.use('/cv', require('./routes/cv'))
 
 app.use(require('./middlewares/error'))
 

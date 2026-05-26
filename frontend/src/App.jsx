@@ -5,6 +5,7 @@ import './index.css';
 
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
+import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Offres from './pages/Offres';
@@ -14,6 +15,7 @@ import Quiz from './pages/Quiz'
 import Chat from './pages/Chat'
 import MapView from './pages/MapView'
 import Profile from './pages/Profile';
+import CVBot from './pages/CVBot';
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
@@ -89,6 +91,8 @@ function AppInner() {
         <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login onLogin={handleLogin} />} />
         <Route path="/register" element={user ? <Navigate to="/" replace /> : <Register onLogin={handleLogin} />} />
         
+        <Route path="/dashboard" element={user ? <Dashboard user={user} /> : <Navigate to="/login" replace />} />
+        
         <Route path="/offres" element={<Offres />} />
         <Route path="/offres/:id" element={<OfferDetail />} />
         <Route path="/sso-callback" element={<AuthenticateWithRedirectCallback />} />
@@ -101,6 +105,7 @@ function AppInner() {
         <Route path="/quiz" element={<Quiz onLogin={handleLogin} />} />
         <Route path="/chat" element={<Chat />} />
         <Route path="/carte" element={<MapView />} />
+        <Route path="/cv-bot" element={<CVBot />} />
         
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

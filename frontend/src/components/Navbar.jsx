@@ -13,6 +13,7 @@ const Navbar = ({ user, onLogout }) => {
         <div style={styles.links}>
           <Link to="/offres" style={styles.link}>Explore</Link>
           <Link to="/carte" style={styles.link}>🗺️ Carte</Link>
+          <Link to="/cv-bot" style={styles.cvBtn}>📄 Bot CV</Link>
           <Link to="/chat" style={styles.chatBtn}>💬 JobBot</Link>
           
           {user ? (
@@ -57,26 +58,49 @@ const styles = {
   },
   logo: { display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' },
   logoText: { fontWeight: 800, fontSize: '22px', color: '#1a5a7a', letterSpacing: '-0.5px' },
-  logoIcon: { fontSize: '26px' },
+  logoIcon: { fontSize: '24px' },
   links: { display: 'flex', alignItems: 'center', gap: '30px' },
   link: { fontSize: '15px', fontWeight: 600, color: '#5a9ab5', textDecoration: 'none' },
-  chatBtn: { 
-    background: '#00AADD', 
-    color: 'white', 
-    padding: '8px 20px', 
-    borderRadius: '50px', 
-    fontSize: '14px', 
-    fontWeight: 700, 
+  cvBtn: {
+    background: 'rgba(138,79,255,0.12)',
+    color: '#8A4FFF',
+    border: '1px solid rgba(138,79,255,0.3)',
+    padding: '8px 16px',
+    borderRadius: '50px',
+    fontSize: '14px',
+    fontWeight: 700,
+    textDecoration: 'none',
+  },
+  chatBtn: {
+    background: '#00AADD',
+    color: 'white',
+    padding: '8px 20px',
+    borderRadius: '50px',
+    fontSize: '14px',
+    fontWeight: 700,
     textDecoration: 'none',
     boxShadow: '0 4px 15px rgba(0,170,221,0.2)'
   },
   userSection: { 
     display: 'flex', 
     alignItems: 'center', 
-    gap: '20px', 
+    gap: '15px', 
     borderLeft: '1px solid #eee', 
     paddingLeft: '20px' 
   },
+  
+  // ✨ Style Premium pour le bouton Dashboard Epitech
+  dashboardLink: {
+    fontSize: '14px',
+    fontWeight: 700,
+    color: '#00C896',
+    textDecoration: 'none',
+    padding: '8px 16px',
+    borderRadius: '12px',
+    background: '#e8fbf5',
+    transition: '0.3s'
+  },
+
   profileLink: { 
     fontSize: '14px', 
     fontWeight: 700, 
