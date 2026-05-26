@@ -4,7 +4,6 @@ import '@testing-library/jest-dom'
 import { MemoryRouter } from 'react-router-dom'
 import OfferCard from './OfferCard'
 
-
 const mockNavigate = jest.fn()
 jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
@@ -18,7 +17,8 @@ const mockOffer = {
   location: 'Paris',
   contract_type: 'CDI',
   salary: '45000€ - 55000€',
-  tags: ['React', 'Node.js', 'PostgreSQL', 'Docker', 'AWS'],
+  ai_category: 'Web Engineering',
+  relevance_score: 87,
 }
 
 const renderCard = (offer = mockOffer) =>
@@ -31,7 +31,7 @@ const renderCard = (offer = mockOffer) =>
 beforeEach(() => mockNavigate.mockClear())
 
 describe('rendu', () => {
-  it('affiche le titre de l\'offre', () => {
+  it("affiche le titre de l'offre", () => {
     renderCard()
     expect(screen.getByText('Dev Full Stack React/Node')).toBeInTheDocument()
   })
@@ -50,39 +50,27 @@ describe('rendu', () => {
     renderCard()
     expect(screen.getByText('Acme Corp • Paris')).toBeInTheDocument()
   })
-})
 
-describe('tags', () => {
-  it('affiche au maximum 3 tags même si l\'offre en a plus', () => {
-    renderCard() 
-    const tags = screen.getAllByText(/React|Node\.js|PostgreSQL|Docker|AWS/).filter(
-      el => el.tagName === 'SPAN'
-    )
-    expect(tags).toHaveLength(3)
-    expect(screen.queryByText('Docker')).toBeNull()
-    expect(screen.queryByText('AWS')).toBeNull()
+  it("affiche la catégorie IA si présente", () => {
+    renderCard()
+    expect(screen.getByText('🏷️ Web Engineering')).toBeInTheDocument()
   })
 
-  it('affiche tous les tags si l\'offre en a moins de 3', () => {
-    renderCard({ ...mockOffer, tags: ['React', 'Node.js'] })
-    expect(screen.getByText('React')).toBeInTheDocument()
-    expect(screen.getByText('Node.js')).toBeInTheDocument()
+  it("n'affiche pas le footer si ai_category est absent", () => {
+    renderCard({ ...mockOffer, ai_category: undefined })
+    expect(screen.queryByText(/🏷️/)).toBeNull()
   })
 
-  it('n\'affiche aucun tag si tags est undefined', () => {
-    renderCard({ ...mockOffer, tags: undefined })
-    
-    const tagSpans = document.querySelectorAll('span[style*="border-radius: 6px"]')
-    expect(tagSpans).toHaveLength(0)
+  it('affiche le score de pertinence si présent', () => {
+    renderCard()
+    expect(screen.getByText('87%')).toBeInTheDocument()
   })
 
-  it('n\'affiche aucun tag si tags est un tableau vide', () => {
-    renderCard({ ...mockOffer, tags: [] })
-    const tagSpans = document.querySelectorAll('span[style*="border-radius: 6px"]')
-    expect(tagSpans).toHaveLength(0)
+  it("n'affiche pas le score si absent", () => {
+    renderCard({ ...mockOffer, relevance_score: undefined })
+    expect(screen.queryByText(/%/)).toBeNull()
   })
 })
-
 
 describe('navigation', () => {
   it('navigue vers /offres/:id au clic sur la carte', () => {
@@ -104,16 +92,15 @@ describe('navigation', () => {
   })
 })
 
-
 describe('valeurs manquantes', () => {
   it('rend sans crash si salary est absent', () => {
     renderCard({ ...mockOffer, salary: undefined })
     expect(screen.getByText('Dev Full Stack React/Node')).toBeInTheDocument()
   })
 
-  it('rend sans crash si contract_type est absent', () => {
+  it('affiche N/A si contract_type est absent', () => {
     renderCard({ ...mockOffer, contract_type: undefined })
-    expect(screen.getByText('Dev Full Stack React/Node')).toBeInTheDocument()
+    expect(screen.getByText('N/A')).toBeInTheDocument()
   })
 
   it('rend sans crash si company est absent', () => {
