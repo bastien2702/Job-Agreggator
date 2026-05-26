@@ -15,7 +15,6 @@ const Navbar = ({ user, onLogout }) => {
           <Link to="/carte" style={styles.link}>🗺️ Carte</Link>
           <Link to="/cv-bot" style={styles.cvBtn}>📄 Bot CV</Link>
           <Link to="/chat" style={styles.chatBtn}>💬 JobBot</Link>
-          
           {user ? (
             <div style={styles.userSection}>
               <Link to="/profil" style={styles.profileLink}>
