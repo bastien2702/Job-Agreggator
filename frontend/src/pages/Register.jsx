@@ -4,17 +4,19 @@ import { useSignUp } from '@clerk/clerk-react';
 
 const Register = ({ onLogin }) => {
   const navigate = useNavigate();
-  const { signUp } = useSignUp();
+  const { signUp, isLoaded } = useSignUp();
   const [form, setForm] = useState({ email: '', password: '', confirm: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // Inscription Sociale (Google, Microsoft, Apple)
   const handleSocialSignUp = async (strategy) => {
+    if (!isLoaded || !signUp) return; 
     try {
       await signUp.authenticateWithRedirect({
         strategy,
-        redirectUrl: `${window.location.origin}/sso-callback`,
-        redirectUrlComplete: `${window.location.origin}/quiz`,
+        redirectUrl: 'http://localhost/sso-callback',
+        redirectUrlComplete: 'http://localhost/quiz',
       });
     } catch (err) {
       console.error('Clerk error:', err);
@@ -23,8 +25,9 @@ const Register = ({ onLogin }) => {
   };
 
   const handleFormSubmit = async () => {
-    if (!signUp) return;
     setError('');
+    if (!isLoaded || !signUp) return;
+
     if (form.password !== form.confirm) {
       setError('Les mots de passe ne correspondent pas');
       return;
@@ -37,19 +40,26 @@ const Register = ({ onLogin }) => {
       setError('Mot de passe trop court (8 caractères minimum)');
       return;
     }
+
     setLoading(true);
     try {
-      const result = await signUp.create({
+      // 1. On crée le compte chez Clerk
+      await signUp.create({
         emailAddress: form.email,
         password: form.password,
       });
-      if (result.status === 'complete') {
-        navigate('/quiz');
-      } else {
-        setError('Vérifiez votre email pour confirmer votre inscription.');
-      }
+
+      // 2. On prépare l'envoi du mail de vérification (OTP)
+      await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
+      
+      // 3. Notification utilisateur avant redirection
+      alert("Compte créé ! Un code de vérification a été envoyé sur votre adresse email.");
+      
+      // Redirection directe vers le quiz
+      navigate('/quiz');
     } catch (err) {
-      setError(err.errors?.[0]?.longMessage || err.errors?.[0]?.message || "Erreur lors de l'inscription");
+      console.error(err);
+      setError(err.errors?.[0]?.message || "Erreur lors de l'inscription");
     } finally {
       setLoading(false);
     }
@@ -67,7 +77,6 @@ const Register = ({ onLogin }) => {
         <p style={styles.sub}>Rejoignez des milliers de candidats</p>
 
         {error && <div style={styles.error}>{error}</div>}
-
 
         <div style={styles.socialBtns}>
           <button style={styles.googleBtn} onClick={() => handleSocialSignUp('oauth_google')}>
