@@ -1,7 +1,51 @@
 {
   "dependencies": {
-    "@clerk/backend": "^3.4.7",
-    "@clerk/clerk-react": "^5.61.3",
-    "cors": "^2.8.6"
+    "@clerk/backend": "^3.4.12",
+    "@clerk/clerk-react": "^4.19.0",
+    "cors": "^2.8.6",
+    "helmet": "^8.2.0",
+    "mysql2": "^3.22.3",
+    "sequelize": "^6.37.8"
+  },
+  "scripts": {
+    "test": "jest --coverage"
+  },
+  "devDependencies": {
+    "jest": "^30.4.2"
+  },
+  "overrides": {
+    "js-cookie": "^3.0.6"
+  },
+  "jest": {
+    "testEnvironment": "jsdom",
+    "transform": {
+      "^.+\\.[jt]sx?$": [
+        "babel-jest",
+        {
+          "presets": [
+            [
+              "@babel/preset-env",
+              {
+                "targets": {
+                  "node": "current"
+                }
+              }
+            ],
+            [
+              "@babel/preset-react",
+              {
+                "runtime": "automatic"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "moduleFileExtensions": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx"
+    ]
   }
 }

@@ -87,6 +87,7 @@ function AppInner() {
       <Routes>
         <Route path="/" element={<Home />} />
         
+
         <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login onLogin={handleLogin} />} />
         <Route path="/register" element={user ? <Navigate to="/" replace /> : <Register onLogin={handleLogin} />} />
         
@@ -98,6 +99,7 @@ function AppInner() {
 
         <Route path="/profil" element={user ? <Profile /> : <Navigate to="/login" replace />} />
         
+
         <Route path="/admin" element={user?.role === 'admin' ? <Admin /> : <Navigate to="/" replace />} />
         
         <Route path="/quiz" element={<Quiz onLogin={handleLogin} />} />

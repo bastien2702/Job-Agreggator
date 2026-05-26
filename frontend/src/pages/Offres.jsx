@@ -86,30 +86,6 @@ const Offres = () => {
 
   return (
     <div style={styles.page}>
-      {/* Filtres couleurs par catégorie */}
-      <div style={styles.colorFilters}>
-        {CATEGORIES.map(cat => {
-          const isActive = activeCategory === cat.name || (cat.name === 'Toutes' && (!activeCategory || activeCategory === 'Toutes'));
-          return (
-            <button
-              key={cat.name}
-              style={{
-                ...styles.colorBtn,
-                borderColor: cat.color,
-                background: isActive ? cat.color : 'rgba(255,255,255,0.7)',
-                color: isActive ? 'white' : cat.color,
-                boxShadow: isActive ? `0 4px 14px ${cat.color}44` : 'none',
-              }}
-              onClick={() => handleCategoryClick(cat.name)}
-            >
-              <span>{cat.emoji}</span>
-              <span>{cat.name}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Barre de filtre texte */}
       <div style={styles.filterBar}>
         <input
           style={styles.input}
@@ -138,13 +114,21 @@ const Offres = () => {
         )}
       </div>
 
-      {/* Titre + compteur */}
+
       <div style={styles.header}>
         <h1 style={styles.title}>{pageTitle}</h1>
         {!loading && <span style={styles.count}>{total} offre{total > 1 ? 's' : ''}</span>}
       </div>
 
-      {/* Offres */}
+
+      {(activeSearch || activeContract) && (
+        <div style={styles.activeTags}>
+          {activeSearch && <span style={styles.tag}>🔍 {activeSearch}</span>}
+          {activeContract && <span style={styles.tag}>💼 {activeContract}</span>}
+        </div>
+      )}
+
+
       {loading ? (
         <p style={styles.msg}>Chargement des offres...</p>
       ) : offers.length === 0 ? (

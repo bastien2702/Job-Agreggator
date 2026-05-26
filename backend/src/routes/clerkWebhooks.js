@@ -1,4 +1,4 @@
-// backend/routes/clerkWebhooks.js
+
 const express = require('express');
 const router = express.Router();
 const { Webhook } = require('svix');

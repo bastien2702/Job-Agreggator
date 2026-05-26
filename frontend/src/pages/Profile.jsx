@@ -1,11 +1,10 @@
-// frontend/src/pages/Profile.jsx
+
 import React from 'react';
 import { UserProfile } from '@clerk/clerk-react';
 
 function Profile() {
   return (
     <div style={styles.pageWrapper}>
-      {/* Background decoratif (Blobs) */}
       <div style={styles.blob1}></div>
       <div style={styles.blob2}></div>
 
@@ -75,7 +74,7 @@ const styles = {
     display: 'flex',
     justifyContent: 'center'
   },
-  // ✨ Décorations d'arrière-plan (effet moderne)
+
   blob1: {
     position: 'absolute',
     top: '-100px',

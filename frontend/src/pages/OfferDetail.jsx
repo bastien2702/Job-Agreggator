@@ -61,7 +61,6 @@ const OfferDetail = () => {
       </button>
 
       <div style={styles.layout}>
-        {/* Main content */}
         <div style={styles.main}>
           <div style={styles.header}>
             <div style={styles.companyLogo}>
@@ -108,7 +107,6 @@ const OfferDetail = () => {
           </div>
         </div>
 
-        {/* Sidebar */}
         <div style={styles.sidebar}>
           <div style={styles.applyCard}>
             <h3 style={styles.applyTitle}>Postuler</h3>

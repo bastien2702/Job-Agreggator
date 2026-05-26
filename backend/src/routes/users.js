@@ -3,7 +3,7 @@ const router = express.Router()
 const pool = require('../config/db')
 const authMiddleware = require('../middlewares/auth')
 
-// Synchronise l'utilisateur Clerk dans MySQL
+
 router.post('/sync', authMiddleware, async (req, res, next) => {
   try {
     const { userId } = req.user
@@ -13,14 +13,14 @@ router.post('/sync', authMiddleware, async (req, res, next) => {
       return res.status(400).json({ error: 'Email requis' })
     }
 
-    // Vérifie si l'utilisateur existe déjà
+  
     const [existing] = await pool.query(
       'SELECT * FROM users WHERE clerk_id = ?',
       [userId]
     )
 
     if (existing.length > 0) {
-      // Met à jour la personnalité si fournie
+
       if (personality) {
         await pool.query(
           'UPDATE users SET personality = ? WHERE clerk_id = ?',
@@ -33,7 +33,7 @@ router.post('/sync', authMiddleware, async (req, res, next) => {
       })
     }
 
-    // Crée l'utilisateur
+
     const [result] = await pool.query(
       'INSERT INTO users (clerk_id, email, role, personality) VALUES (?, ?, ?, ?)',
       [userId, email, 'user', personality || 'vert']
@@ -54,7 +54,7 @@ router.post('/sync', authMiddleware, async (req, res, next) => {
   }
 })
 
-// Met à jour la personnalité
+
 router.patch('/personality', authMiddleware, async (req, res, next) => {
   try {
     const { userId } = req.user
@@ -71,7 +71,7 @@ router.patch('/personality', authMiddleware, async (req, res, next) => {
   }
 })
 
-// Récupère l'utilisateur courant
+
 router.get('/me', authMiddleware, async (req, res, next) => {
   try {
     const { userId } = req.user

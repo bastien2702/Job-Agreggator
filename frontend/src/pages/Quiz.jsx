@@ -84,7 +84,7 @@ const Quiz = ({ onLogin }) => {
       const token = await getToken();
       const email = clerkUser?.primaryEmailAddress?.emailAddress;
 
-      // Sync avec le backend MySQL
+
       if (token && email) {
         const res = await axios.post('/api/users/sync', {
           email,

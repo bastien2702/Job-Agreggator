@@ -18,12 +18,6 @@ const Navbar = ({ user, onLogout }) => {
           
           {user ? (
             <div style={styles.userSection}>
-              {/* 🖥️ LE BOUTON DASHBOARD AJOUTÉ ICI */}
-              <Link to="/dashboard" style={styles.dashboardLink}>
-                🖥️ Dashboard
-              </Link>
-
-              {/* 👤 Ton bouton de profil préservé */}
               <Link to="/profil" style={styles.profileLink}>
                 👤 Mon Profil
               </Link>

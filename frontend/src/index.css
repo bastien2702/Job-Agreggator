@@ -21,6 +21,7 @@
   box-sizing: border-box;
 }
 
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -34,6 +35,7 @@ body {
     radial-gradient(at 50% 100%, hsla(160,100%,90%,1) 0, transparent 50%);
   background-attachment: fixed;
 }
+
 
 body::before {
   content: '';
@@ -86,7 +88,7 @@ input, select {
   border: none;
 }
 
-/* Glassmorphism card */
+
 .glass {
   background: var(--glass-bg);
   backdrop-filter: blur(16px);
@@ -95,7 +97,7 @@ input, select {
   box-shadow: var(--glass-shadow);
 }
 
-/* Aqua button style */
+
 .aqua-btn {
   background: linear-gradient(180deg, 
     rgba(255,255,255,0.5) 0%, 
@@ -119,6 +121,7 @@ input, select {
     inset 0 1px 0 rgba(255,255,255,0.9);
   transform: translateY(-1px);
 }
+
 
 ::-webkit-scrollbar {
   width: 8px;
@@ -195,9 +198,11 @@ nav a:hover {
   transform: translateY(-1px);
 }
 
+
 @keyframes cardHover {
   to { transform: translateY(-4px); }
 }
+
 
 @keyframes bounce {
   0%, 100% { transform: scale(1); }
