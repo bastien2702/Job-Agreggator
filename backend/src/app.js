@@ -22,6 +22,8 @@ app.use(helmet())
 app.use('/offres', require('./routes/offres'))
 app.use('/admin', require('./routes/admin'))
 app.use('/ingestion', require('./routes/importer'))
+app.use('/users', require('./routes/users'))
+app.use('/applications', require('./routes/applications'))
 app.use('/chat', require('./routes/chat'))
 app.use('/cv', require('./routes/cv'))
 

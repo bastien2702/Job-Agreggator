@@ -2,11 +2,11 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
 const CATEGORY_COLORS = {
-  'Opérations Aéro':  '#00AADD',
-  'Data Science / IA': '#8A4FFF',
-  'UI/UX & Frontend':  '#00C896',
-  'Web Engineering':   '#FFB800',
-  'DevOps & Cloud':    '#FF6B6B',
+  'Opérations Aéro':   '#00C896',  // vert
+  'Data Science / IA': '#0099CC',  // bleu
+  'UI/UX & Frontend':  '#F7C948',  // jaune
+  'Web Engineering':   '#FF9800',  // orange
+  'DevOps & Cloud':    '#FF4D4D',  // rouge
 };
 
 const OfferCard = ({ offer }) => {

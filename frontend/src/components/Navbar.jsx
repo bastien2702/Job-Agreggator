@@ -12,15 +12,19 @@ const Navbar = ({ user, onLogout }) => {
 
         <div style={styles.links}>
           <Link to="/offres" style={styles.link}>Explore</Link>
+          <Link to="/couleurs" style={styles.link}>🎨 Couleurs</Link>
           <Link to="/carte" style={styles.link}>🗺️ Carte</Link>
           <Link to="/cv-bot" style={styles.cvBtn}>📄 Bot CV</Link>
           <Link to="/chat" style={styles.chatBtn}>💬 JobBot</Link>
           <Link to="/dashboard" style={styles.dashboardLink}>
-                🖥️ Dashboard
-            </Link>
+            🖥️ Dashboard
+          </Link>
 
           {user ? (
             <div style={styles.userSection}>
+              {user.role === 'admin' && (
+                <Link to="/admin" style={styles.adminLink}>⚙️ Admin</Link>
+              )}
               <Link to="/profil" style={styles.profileLink}>
                 👤 Mon Profil
               </Link>
@@ -113,6 +117,16 @@ const styles = {
     borderRadius: '12px',
     background: '#f0f7fa',
     transition: '0.3s'
+  },
+  adminLink: {
+    fontSize: '14px',
+    fontWeight: 700,
+    color: '#FF6B6B',
+    textDecoration: 'none',
+    padding: '8px 14px',
+    borderRadius: '12px',
+    background: 'rgba(255,107,107,0.1)',
+    border: '1px solid rgba(255,107,107,0.25)',
   },
   logoutBtn: { background: 'none', border: 'none', color: '#ff4d4d', fontSize: '14px', fontWeight: 700, cursor: 'pointer' },
   registerBtn: { background: '#00C896', color: 'white', padding: '10px 22px', borderRadius: '50px', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }

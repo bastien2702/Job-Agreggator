@@ -4,7 +4,7 @@ const pool = require('../config/db')
 
 router.get('/', async (req, res, next) => {
   try {
-    const { location, contract_type, category, search, page = 1, limit = 20 } = req.query
+    const { location, contract_type, category, search, page = 1, limit = 89, sort_by = 'color' } = req.query
 
     const returnAll = limit === '0' || limit === 'all'
 
@@ -32,7 +32,11 @@ router.get('/', async (req, res, next) => {
       params.push(category)
     }
 
-    query += ' ORDER BY created_at DESC'
+    if (sort_by === 'color') {
+      query += ` ORDER BY FIELD(ai_category, 'Data Science / IA', 'Opérations Aéro', 'UI/UX & Frontend', 'Web Engineering', 'DevOps & Cloud') DESC, created_at DESC`
+    } else {
+      query += ' ORDER BY created_at DESC'
+    }
 
     if (!returnAll) {
       const offset = (page - 1) * limit

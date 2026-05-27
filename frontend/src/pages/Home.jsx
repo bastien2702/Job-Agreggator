@@ -31,7 +31,7 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get('/api/offres?limit=500')
+    axios.get('/api/offres?limit=0')
       .then(res => {
         setOffers(res.data.offers || []);
         setTotal(res.data.pagination?.total || 0);

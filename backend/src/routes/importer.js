@@ -33,12 +33,37 @@ const analyzeWithLocalAI = (title, description) => {
   return { category, score, summary }
 }
 
+const CONTRACT_MAP = {
+  INTERNSHIP: 'Stage',
+  INTERN: 'Stage',
+  APPRENTICESHIP: 'Alternance',
+  APPRENTICE: 'Alternance',
+  FULL_TIME: 'CDI',
+  PART_TIME: 'CDI',
+  PARTTIME: 'CDI',
+  PERMANENT: 'CDI',
+  CDI: 'CDI',
+  CDD: 'CDD',
+  FIXEDTERM: 'CDD',
+  FIXED_TERM: 'CDD',
+  FREELANCE: 'Freelance',
+  CONTRACTOR: 'Freelance',
+  TEMPORARY: 'CDD',
+}
+
+const normalizeContractType = (raw) => {
+  if (!raw) return 'Non précisé'
+  const upper = raw.toUpperCase().replace(/[-_ ]/g, '_')
+  return CONTRACT_MAP[upper] || raw
+}
+
 const normalizeOffer = (job) => {
+  const rawContract = job.contractTypes?.[0] || job.contractType || null
   const base = {
     title: job.title || 'Sans titre',
     company: job.smallCompany?.companyName || job.company?.name || 'Inconnue',
     location: job.formattedPlaces?.[0]?.split(',')[0]?.trim() || job.city || job.location || 'Non précisé',
-    contract_type: job.contractTypes?.[0] || job.contractType || 'Non précisé',
+    contract_type: normalizeContractType(rawContract),
     salary: job.details?.salary
       ? `${job.details.salary.min || '?'}€ - ${job.details.salary.max || '?'}€`
       : 'Non précisé',
@@ -49,21 +74,23 @@ const normalizeOffer = (job) => {
   return { ...base, ...ai }
 }
 
+const PAGE_SIZE = 89
+
 const fetchPage = async (page) => {
-  const response = await fetch(`https://epi-api.welovedevs.com/v1?page=${page}&size=20`, {
-    headers: { 'X-API-KEY': process.env.WELOVEDEVS_API_KEY },
+  const response = await fetch(`https://epi-api.welovedevs.com/v1?page=${page}&size=${PAGE_SIZE}`, {
+    headers: { 'X-Api-Key': process.env.WELOVEDEVS_API_KEY },
   })
   if (!response.ok) {
     const text = await response.text()
     throw new Error(`WeLoveDevs API ${response.status}: ${text}`)
   }
   const data = await response.json()
-  return data.values || data.jobs || []
+  return data.values || data.jobs || data.data || []
 }
 
 router.post('/trigger', authMiddleware, adminMiddleware, async (req, res, next) => {
   try {
-    const maxPages = Number(req.body?.pages) || 5
+    const maxPages = Number(req.body?.pages) || 200
     let inserted = 0
     let skipped = 0
     let errors = 0
@@ -104,7 +131,7 @@ router.post('/trigger', authMiddleware, adminMiddleware, async (req, res, next) 
         }
       }
 
-      if (jobs.length < 20) break
+      if (jobs.length < PAGE_SIZE) break
       await new Promise(resolve => setTimeout(resolve, 300))
     }
 
