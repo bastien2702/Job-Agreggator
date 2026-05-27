@@ -5,3 +5,6 @@ coverage/
 .lcovnode_modules/
 coverage/
 venv/ 
+data_ia/.env
+backend/.env
+*/.env
