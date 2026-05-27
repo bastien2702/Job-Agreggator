@@ -56,7 +56,7 @@ def root():
 # ── Pipeline ──────────────────────────────────────────────────────────────────
 
 @app.post("/pipeline/run")
-def trigger_pipeline(pages: int = 1):
+def trigger_pipeline(pages: int = 200):
     result = run_pipeline(pages=pages)
     return {"message": "Pipeline terminé", **result}
 
@@ -64,7 +64,7 @@ def trigger_pipeline(pages: int = 1):
 # ── Analytics ─────────────────────────────────────────────────────────────────
 
 @app.get("/analyze/skills")
-def skills_endpoint(top: int = 20):
+def skills_endpoint(top: int = 89):
     try:
         offers = _get_offers_from_db()
     except Exception as e:

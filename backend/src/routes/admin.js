@@ -14,9 +14,25 @@ const adminMiddleware = (req, res, next) => {
 router.get('/users', authMiddleware, adminMiddleware, async (req, res, next) => {
   try {
     const [users] = await pool.query(
-      'SELECT id, email, role FROM users'
+      'SELECT id, email, role, created_at FROM users ORDER BY created_at DESC'
     )
     return res.status(200).json({ users })
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.get('/stats', authMiddleware, adminMiddleware, async (req, res, next) => {
+  try {
+    const [[{ totalUsers }]] = await pool.query('SELECT COUNT(*) as totalUsers FROM users')
+    const [[{ totalOffers }]] = await pool.query('SELECT COUNT(*) as totalOffers FROM offers')
+    const [categoryStats] = await pool.query(
+      'SELECT ai_category as name, COUNT(*) as count FROM offers GROUP BY ai_category ORDER BY count DESC'
+    )
+    const [contractStats] = await pool.query(
+      'SELECT contract_type as name, COUNT(*) as count FROM offers GROUP BY contract_type ORDER BY count DESC'
+    )
+    return res.status(200).json({ totalUsers, totalOffers, categoryStats, contractStats })
   } catch (err) {
     next(err)
   }

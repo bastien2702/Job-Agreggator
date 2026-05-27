@@ -1,4 +1,5 @@
 import logging
+import time
 from urllib.parse import urlparse
 
 import mysql.connector
@@ -6,7 +7,7 @@ import mysql.connector
 from app.config import settings
 from app.ingestion.fetcher import fetch_offers
 from app.ingestion.normalizer import normalize_offer
-from app.ingestion.rate_limiter import wait
+
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +31,23 @@ def _offer_exists(cursor, title: str, company: str) -> bool:
     return cursor.fetchone() is not None
 
 
+def _categorize(title: str, description: str) -> dict:
+    import re
+    content = f"{title} {description}".lower()
+    if re.search(r'devops|cloud|kubernetes|docker|infra|sre|terraform|ansible|ci.?cd|helm|gitlab.?ci', content):
+        category = "DevOps & Cloud"
+    elif re.search(r'data|machine.?learning|deep.?learning|\bia\b|nlp|datascience|data.?science|data.?engineer|analyst|mlops|pytorch|tensorflow|spark|pandas', content):
+        category = "Data Science / IA"
+    elif re.search(r'frontend|front.?end|react|vue|angular|ux|ui|design|figma|css|html|svelte|next.?js|nuxt', content):
+        category = "UI/UX & Frontend"
+    elif re.search(r'fullstack|full.?stack|node|backend|back.?end|api|php|java|golang|ruby|symfony|django|spring|fastapi|express|laravel|kotlin|scala', content):
+        category = "Web Engineering"
+    else:
+        category = "Opérations Aéro"
+    score = 90 if re.search(r'cloud|api|microservice|senior|lead|architecte', content) else 70
+    return {"category": category, "score": score, "summary": f"Poste en {category}. Profil recherché : {title}."}
+
+
 def _insert_offer(cursor, offer: dict) -> None:
     salary_min = offer.get("salary_min")
     salary_max = offer.get("salary_max")
@@ -40,9 +58,11 @@ def _insert_offer(cursor, offer: dict) -> None:
     else:
         salary = "Non précisé"
 
+    ai = _categorize(offer.get("title") or "", offer.get("description") or "")
+
     cursor.execute(
-        """INSERT INTO offers (title, company, location, contract_type, salary, description, source)
-           VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+        """INSERT INTO offers (title, company, location, contract_type, salary, description, source, ai_category, relevance_score, ai_summary)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
         (
             offer.get("title") or "Sans titre",
             offer.get("company") or "Inconnue",
@@ -51,11 +71,17 @@ def _insert_offer(cursor, offer: dict) -> None:
             salary,
             offer.get("description") or "",
             "welovedevs",
+            ai["category"],
+            ai["score"],
+            ai["summary"],
         ),
     )
 
 
-def run_pipeline(pages: int = 1) -> dict:
+PAGE_SIZE = 89
+
+
+def run_pipeline(pages: int = 200) -> dict:
     inserted = 0
     skipped = 0
     errors = 0
@@ -74,7 +100,10 @@ def run_pipeline(pages: int = 1) -> dict:
             except Exception as e:
                 logger.warning("Erreur fetch page %d : %s", page, e)
                 errors += 1
-                continue
+                break
+
+            if not raw_offers:
+                break
 
             for raw in raw_offers:
                 try:
@@ -88,13 +117,18 @@ def run_pipeline(pages: int = 1) -> dict:
 
                     _insert_offer(cursor, offer)
                     inserted += 1
-                    wait()
 
                 except Exception as e:
                     logger.warning("Erreur traitement offre : %s", e)
                     errors += 1
 
-        conn.commit()
+            conn.commit()
+            logger.info("Page %d terminée : %d insérées, %d skippées", page, inserted, skipped)
+
+            if len(raw_offers) < PAGE_SIZE:
+                break
+
+            time.sleep(1)
     except Exception as e:
         conn.rollback()
         logger.error("Erreur pipeline, rollback : %s", e)

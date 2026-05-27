@@ -4,7 +4,7 @@ import { useSignIn } from '@clerk/clerk-react';
 
 const Login = ({ onLogin }) => {
   const navigate = useNavigate();
-  const { signIn, isLoaded } = useSignIn();
+  const { signIn, isLoaded, setActive } = useSignIn();
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -33,6 +33,7 @@ const Login = ({ onLogin }) => {
         password: form.password,
       });
       if (result.status === 'complete') {
+        await setActive({ session: result.createdSessionId });
         navigate('/');
       }
     } catch (err) {
