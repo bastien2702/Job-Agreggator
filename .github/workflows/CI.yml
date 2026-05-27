@@ -1,0 +1,62 @@
+# workflow
+
+name: Audit Global
+
+on:
+  push:
+    branches: [ "main", "develop", "CI-backend", "Test", "Cyber-V1", "v1"]
+  pull_request:
+    branches: [ "main", "develop", "CI-backend", "Test", "Cyber-V1", "v1"]
+
+jobs:
+  backend-security:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: TruffleHog Scan
+        run: |
+          docker run --rm -v "$(pwd):/pwd" trufflesecurity/trufflehog:latest filesystem /pwd --only-verified
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Back
+        run: npm install
+
+      - name: Audit Back
+        run: npm audit --audit-level=high
+        
+      - name: Lancer les Test
+        run: npm test  
+
+  frontend-security:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Front
+        run: npm install
+
+      - name: Audit Front
+        run: npm audit --audit-level=high
+
+      - name: Lancer les Test
+        run: npm test
