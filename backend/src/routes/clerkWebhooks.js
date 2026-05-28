@@ -67,8 +67,8 @@ router.post('/', async (req, res, next) => {
         }
 
         await pool.query(
-          'INSERT INTO users (clerk_id, email, password, role) VALUES (?, ?, ?, ?)',
-          [clerkId, email, 'OAUTH_EXTERNAL_ACCOUNT', 'user']
+          'INSERT INTO users (clerk_id, email, role) VALUES (?, ?, ?)',
+          [clerkId, email, 'user']
         );
 
         console.log(`✅ Utilisateur ${email} (clerk_id: ${clerkId}) inséré AVEC SUCCÈS dans MySQL !`);
@@ -103,8 +103,8 @@ router.post('/', async (req, res, next) => {
         if (result.affectedRows === 0) {
           console.log(`⚠️ Aucun utilisateur trouvé en BDD avec le clerk_id: ${clerkId}. Tentative d'insertion à la place.`);
           await pool.query(
-            'INSERT INTO users (clerk_id, email, password, role) VALUES (?, ?, ?, ?)',
-            [clerkId, email, 'OAUTH_EXTERNAL_ACCOUNT', 'user']
+            'INSERT INTO users (clerk_id, email, role) VALUES (?, ?, ?)',
+            [clerkId, email, 'user']
           );
         } else {
           console.log(`✅ Base de données MySQL synchronisée ! Nouvel email appliqué : ${email}`);

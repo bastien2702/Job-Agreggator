@@ -23,8 +23,8 @@ router.post('/message', async (req, res, next) => {
       return res.status(400).json({ error: 'Le champ messages (tableau) est requis' })
     }
 
-    if (!process.env.GROQ_API_KEY) {
-      return res.status(503).json({ error: 'Clé API Groq non configurée (GROQ_API_KEY)' })
+    if (!process.env.XAI_API_KEY) {
+      return res.status(503).json({ error: 'Clé API xAI non configurée (XAI_API_KEY)' })
     }
 
     const lastUserMsg = messages.filter(m => m.role === 'user').slice(-1)[0]
@@ -54,14 +54,14 @@ router.post('/message', async (req, res, next) => {
       }
     }
 
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const response = await fetch('https://api.x.ai/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${process.env.GROQ_API_KEY}`
+        'Authorization': `Bearer ${process.env.XAI_API_KEY}`
       },
       body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
+        model: 'grok-3-mini',
         max_tokens: 1024,
         messages: [
           { role: 'system', content: systemPrompt },
@@ -92,21 +92,21 @@ router.post('/analyze-cv', upload.single('cv'), async (req, res, next) => {
       return res.status(400).json({ error: 'Fichier CV manquant' })
     }
 
-    if (!process.env.GROQ_API_KEY) {
-      return res.status(503).json({ error: 'Clé API Groq non configurée (GROQ_API_KEY)' })
+    if (!process.env.XAI_API_KEY) {
+      return res.status(503).json({ error: 'Clé API xAI non configurée (XAI_API_KEY)' })
     }
 
     const data = await pdfParse(req.file.buffer)
     const cvText = data.text
 
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const response = await fetch('https://api.x.ai/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${process.env.GROQ_API_KEY}`
+        'Authorization': `Bearer ${process.env.XAI_API_KEY}`
       },
       body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
+        model: 'grok-3-mini',
         max_tokens: 1024,
         messages: [
           { role: 'system', content: 'Tu es expert RH. Analyse ce CV : points forts, ce qui manque, conseils.' },
