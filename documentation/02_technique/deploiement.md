@@ -36,6 +36,7 @@ L'application est ensuite accessible sur :
 | Frontend | http://localhost:8080 |
 | Backend API | http://localhost:3000 |
 | Data/IA API | http://localhost:8001 |
+| Adminer (BDD) | http://localhost:3001 |
 | MySQL | localhost:3306 |
 
 ---
@@ -99,6 +100,14 @@ DB_PASSWORD=<mot_de_passe_mysql>
 - **Port exposé** : 3306
 - **Init SQL** : `Bd.sql` est monté dans `/docker-entrypoint-initdb.d/` pour créer les tables au premier démarrage
 - **Volume** : `db_data` pour la persistance des données
+
+### `adminer`
+
+- **Image** : `adminer` officielle (interface web légère pour MySQL)
+- **Port exposé** : **3001** → interne 8080
+- **Accès** : http://localhost:3001
+- **Connexion** : Serveur `database`, Utilisateur `root`, Mot de passe dans `.env`, Base `job_aggregator`
+- **Dépend de** : `database` (healthcheck)
 
 ---
 
