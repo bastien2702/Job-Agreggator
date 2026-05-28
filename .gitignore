@@ -8,3 +8,4 @@ venv/
 data_ia/.env
 backend/.env
 */.env
+frontend/.vite/
